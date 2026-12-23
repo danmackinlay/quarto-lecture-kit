@@ -10,3 +10,18 @@ $headings-font-family: $font-family-sans-serif;
 .theorem-title strong::after {
   content: ".";
 }
+
+// Quarto makes "References" a level-1 heading, as large as the lecture's title; match the section headings instead.
+#bibliography > h1 {
+  @extend .h2;
+}
+
+// Lettered parts of exercises, solutions and theorems: "(a)", as the text refers to them, not "a.".
+@counter-style paren-lower-alpha {
+  system: extends lower-alpha;
+  prefix: "(";
+  suffix: ") ";
+}
+ol[type="a"] {
+  list-style-type: paren-lower-alpha;
+}

@@ -16,6 +16,8 @@ book:
 bibliography: refs.bib
 # Chicago author-date, except that a section locator renders as "§2.3", not "sec. 2.3".
 csl: chicago-author-date-section.csl
+# Without this, the reference list at the end of each page and of the PDF has no heading.
+reference-section-title: References
 
 # @sec-<chapter id> renders as "Lecture N" (style.md, "Cross-references").
 language:
