@@ -527,8 +527,9 @@ The posterior (blue) and the members of the mean-field family that minimise each
 
 ::: {#exr-prior}
 ## The ELBO and the prior
-Show that $\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] - \KL{q}{p}$, where $p$ stands for the prior density $p(\bz)$.
-What kind of $q$ does each term favour?
+Let $q$ be a density for the latent variables $\bz$.
+Show that its evidence lower bound (@def-elbo) is $\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] - \KL{q}{p}$, where $p(\bx \mid \bz)$ is the likelihood of the data $\bx$, and $p$ in the KL divergence (@def-kl) stands for the prior density $p(\bz)$.
+For what kind of $q$ is $\E_{\bz \sim q}[\log p(\bx \mid \bz)]$ large, and for what kind is $-\KL{q}{p}$ large?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -536,16 +537,17 @@ What kind of $q$ does each term favour?
 Start from @eq-three-terms.
 The terms $\E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)]$ are $-\KL{q}{p}$.
 
-The expected log-likelihood $\E_{\bz \sim q}[\log p(\bx \mid \bz)]$ favours a $q$ that is concentrated where the likelihood is highest.
+The expected log-likelihood $\E_{\bz \sim q}[\log p(\bx \mid \bz)]$ is large when $q$ is concentrated where the likelihood is highest.
 The term $-\KL{q}{p}$ is largest when $q$ is the prior.
-Over all densities, the sum of the two terms is largest at the posterior.
+Over all densities, the sum of the two terms is largest at the posterior, by @prp-identity.
 :::
 
 ::: {#exr-updates}
 ## Updates without the posterior mean
-For the straight-line model of @sec-line, apply @prp-factor to the joint density directly, and write the mean of $q_1^*$ in terms of $m_2$, the data, $\sigma^2$ and $\tau^2$ only.
+For the straight-line model of @sec-line, with intercept $z_1$ and slope $z_2$, let $q(\bz) = q_1(z_1)\, q_2(z_2)$ be a member of the mean-field family (@def-mean-field).
+Apply @prp-factor to the joint density $p(\bz, \bx)$ directly, and write the mean of the optimal factor $q_1^*$ in terms of the mean $m_2$ of $q_2$, the observations $x_i$, the inputs $t_i$, their number $n$, $\sigma^2$ and $\tau^2$ only.
 Then suppose the inputs are centred, so that $\sum_i t_i = 0$.
-How does $\hat q$ compare with the posterior in that case?
+How does the mean-field approximation $\hat q$ (@prp-gaussian) compare with the posterior in that case?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -556,17 +558,20 @@ $$
 \E_{z_1 \sim q_1^*}[z_1] = \frac{1}{\Lambda_{11}\, \sigma^2} \sum_i (x_i - m_2 t_i).
 $$
 
-If the inputs are centred, then $\Lambda_{12} = \sum_i t_i / \sigma^2 = 0$, so $z_1$ and $z_2$ are independent under the posterior.
-The posterior therefore belongs to the mean-field family, so $\hat q$ is the posterior.
-Centring makes $z_1$ the height of the line at the average input instead of at $t = 0$, so the same prior now describes a slightly different model.
-So how close $\hat q$ is to the posterior depends on which two latent variables we use to describe the line: the smaller the absolute value of their posterior correlation $\rho$, the smaller $\KL{\hat q}{p(\cdot \mid \bx)}$ (@exr-gap).
+If the inputs are centred, then the off-diagonal entry of the posterior's precision matrix (@eq-posterior), $\Lambda_{12} = \sum_i t_i / \sigma^2$, is 0, so $z_1$ and $z_2$ are independent under the posterior.
+The posterior therefore belongs to the mean-field family, and its divergence from itself is zero, so $\hat q$ is the posterior.
+
+We can centre any inputs by subtracting their average from each $t_i$.
+Then $z_1$ is the height of the line at the average input instead of at $t = 0$.
+The prior $\Normal(\bzero, \tau^2 \mI)$ now applies to that height and the slope, so the model is slightly different.
+How close $\hat q$ is to the posterior therefore depends on which two latent variables we use to describe the line: the smaller the absolute value of their posterior correlation $\rho$, the smaller $\KL{\hat q}{p(\cdot \mid \bx)}$ (@exr-gap).
 :::
 
 ::: {#exr-gap}
 ## The remaining gap
-Let the posterior be $\Normal(\bmu, \Sigma)$ on $\R^2$ with correlation $\rho$, and let $\hat q$ be its mean-field approximation (@prp-gaussian).
-Show that $\KL{\hat q}{p(\cdot \mid \bx)} = \tfrac{1}{2} \log \frac{1}{1 - \rho^2}$.
-What happens as $|\rho| \to 1$?
+Let the posterior be $\Normal(\bmu, \Sigma)$ on $\R^2$, with precision matrix $\Lambda = \Sigma^{-1}$ and correlation $\rho$ between $z_1$ and $z_2$, and let $\hat q$ be its mean-field approximation (@prp-gaussian).
+Show that the KL divergence (@def-kl) of $\hat q$ from the posterior is $\KL{\hat q}{p(\cdot \mid \bx)} = \tfrac{1}{2} \log \frac{1}{1 - \rho^2}$.
+What happens to this divergence as $|\rho| \to 1$, and what do the posterior and $\hat q$ look like then?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -582,33 +587,38 @@ Under $\hat q$, the entries $w_1$ and $w_2$ are independent with mean zero, so $
 They cancel.
 By @eq-shrink, $\Lambda_{11} \Lambda_{22} = 1 / \bigl(\Sigma_{11} \Sigma_{22} (1 - \rho^2)^2\bigr)$, and $\det \Sigma = \Sigma_{11} \Sigma_{22} (1 - \rho^2)$, so the divergence is $\tfrac{1}{2} \log \frac{1}{1 - \rho^2}$.
 
-As $|\rho| \to 1$ the gap grows without bound: the posterior spreads along a line that is parallel to neither axis, and no distribution under which $z_1$ and $z_2$ are independent does that.
+As $|\rho| \to 1$, $1 - \rho^2$ tends to zero, so the divergence grows without bound.
+With $\Sigma_{11}$ and $\Sigma_{22}$ fixed, the posterior concentrates on a line in the space of latent variables that is parallel to neither axis.
+The variances of $\hat q$, which are $\Sigma_{11} (1 - \rho^2)$ and $\Sigma_{22} (1 - \rho^2)$, shrink to zero, so $\hat q$ concentrates at the single point $\bmu$.
 :::
 
 ::: {#exr-two-points}
 ## A posterior on two points
-The definitions of the KL divergence, the ELBO and the mean-field family, and @prp-identity, @prp-factor and @prp-forward, also apply to discrete distributions, with probabilities in place of densities and sums in place of integrals.
+The definitions of the KL divergence (@def-kl), the ELBO (@def-elbo) and the mean-field family (@def-mean-field), and @prp-identity, @prp-factor and @prp-forward, also apply to discrete distributions, with probabilities in place of densities and sums in place of integrals.
 In an expectation, values of $\bz$ that have probability zero contribute nothing.
 Let $z_1$ and $z_2$ each take the value 0 or 1, and let the posterior put probability $\tfrac{1}{2}$ on $(0, 0)$ and $\tfrac{1}{2}$ on $(1, 1)$.
 
-(a) Find every member of the mean-field family that minimises the reverse KL divergence, and the one that minimises the forward divergence.
+(a) Find every member $q$ of the mean-field family that minimises the reverse KL divergence, $\KL{q}{p(\cdot \mid \bx)}$, and the one that minimises the forward divergence, $\KL{p(\cdot \mid \bx)}{q}$.
 (b) Now let the posterior put probability 0.3 on $(0, 0)$ and 0.7 on $(1, 1)$.
-    What do the updates do if CAVI starts with all the probability of $q$ on $(0, 0)$?
+    What do the updates of coordinate ascent (CAVI, @sec-cavi) do if it starts with all the probability of $q$ on $(0, 0)$?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
 (a) The reverse divergence is finite only if $q$ puts no probability on $(0, 1)$ or $(1, 0)$.
-For a member $q$ of the mean-field family, those probabilities are $q_1(0)\, q_2(1)$ and $q_1(1)\, q_2(0)$, and they are both zero only if $q$ puts all its probability on $(0, 0)$ or all of it on $(1, 1)$.
-Each of these two choices has divergence $\log 2$, so there are two minimisers.
-Each one gives zero probability to one of the posterior's two points, and has zero variance for both latent variables.
+    For a member $q$ of the mean-field family, those probabilities are $q_1(0)\, q_2(1)$ and $q_1(1)\, q_2(0)$, where $q_j(k)$ is the probability that $z_j = k$ under the factor $q_j$.
+    They are both zero only if $q$ puts all its probability on $(0, 0)$ or all of it on $(1, 1)$.
+    Each of these two choices has divergence $\log 2$, so there are two minimisers.
+    Each one gives zero probability to one of the posterior's two points, and has zero variance for both latent variables.
 
-By @prp-forward, the forward divergence is smallest at the product of the marginals, which is uniform on all four points of $\{0, 1\}^2$.
-It puts half of its probability on points that have probability zero under the posterior.
+    By @prp-forward, the forward divergence is smallest at the product of the posterior's marginals, which is uniform on all four points of $\{0, 1\}^2$.
+    The divergence there is $\log 2$, which is finite, so no other member attains it.
+    The minimiser puts half of its probability on points that have probability zero under the posterior.
 
-(b) They leave $q$ unchanged.
-While $q_2$ puts all its probability on 0, any probability that $q_1$ gives to 1 falls on $(1, 0)$, where the posterior probability is zero, so the reverse divergence is infinite and the ELBO is $-\infty$.
-So the optimal factor $q_1^*$ given this $q_2$ puts all its probability on 0, and by the same argument so does $q_2^*$ given this $q_1$.
-The reverse divergence there is $\log(1/0.3)$, whereas with all the probability on $(1, 1)$ it is only $\log(1/0.7)$.
-So CAVI ends at a member of the mean-field family whose ELBO is not the largest.
+(b) The updates leave $q$ unchanged.
+    While $q_2$ puts all its probability on 0, any probability that $q_1$ gives to 1 falls on $(1, 0)$, where the posterior probability is zero, so the reverse divergence is infinite and, by @prp-identity, the ELBO is $-\infty$.
+    So the optimal factor $q_1^*$ given this $q_2$ puts all its probability on 0, and by the same argument so does $q_2^*$ given this $q_1$.
+
+    With all the probability on $(0, 0)$, the reverse divergence is $\log(1/0.3)$, whereas with all of it on $(1, 1)$ it is only $\log(1/0.7)$.
+    So CAVI ends at a member of the mean-field family whose ELBO is not the largest.
 :::

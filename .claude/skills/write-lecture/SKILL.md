@@ -59,9 +59,10 @@ Each review in these steps is by a new agent; the `review-lecture` skill says ho
    Now write the opening, in about 400 words at most, from the reviewer's reverse outline.
 4. **Second full review**, then revise again.
 5. **Cut-only review**, then make the cuts you agree with.
-6. **Terms review**, last, so that it reads the wording the earlier rounds added.
+6. **Exercise review**, then fix the exercises.
+7. **Terms review**, last, so that it reads the wording the earlier rounds added.
    If its fixes add new wording, run another terms review on that wording.
-7. **Check.**
+8. **Check.**
    Set the status to *draft, not reviewed by a person*, and put this notice at the top of the lecture:
 
    ```markdown
@@ -75,7 +76,7 @@ Each review in these steps is by a new agent; the `review-lecture` skill says ho
 
    If the author wrote the lecture, reword the notice to say so.
    Then run `make lint` and `make book`, clear their alerts and warnings (`CLAUDE.md`, "Commands and checks"), and look at every figure.
-8. **Report to the author.**
+9. **Report to the author.**
    Say that the lecture is ready to read and how to open it, what the reviews changed, and anything you are unsure of.
 
 ## Corrections and sign-off
@@ -85,8 +86,9 @@ Each review in these steps is by a new agent; the `review-lecture` skill says ho
   If the answer clears something up, edit the section that defines the concept, not the sentence that prompted the question.
 - **Review of the changes.**
   Before you commit new or reworded text, get a full review of the section it is in and a terms review of the new wording, and revise as in step 3.
-  Text that is only cut or moved needs neither, and nor does a corrected spelling, number or label.
-  Then run the checks in step 7, leaving the status alone, and show the author the new wording.
+  New or changed exercises also get an exercise review.
+  Text that is only cut or moved needs no review, and nor does a corrected spelling, number or label.
+  Then run the checks in step 8, leaving the status alone, and show the author the new wording.
 - **Status.**
   `index.qmd` defines the statuses, and only a person's reading can earn the last two.
   Change a status in the outline and in the lecture's notice together.

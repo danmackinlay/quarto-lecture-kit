@@ -102,6 +102,8 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Where a formula and a computation should agree, assert it in a cell, which stops the render if they don't.
 - **Exercises.**
   End each lecture with 3–6 exercises, with solutions in a callout that starts collapsed.
+  Start each part, "(a)", "(b)", on its own line, with a blank line before "(a)" and later lines of a part indented by four spaces, in solutions too; without the blank line, the page runs the parts together in one paragraph.
+  Say in the exercise, or link to, what each symbol and named example is, and do the same in the solution, because readers go straight to an exercise without rereading the lecture: "the straight-line model of @eq-line, with intercept $z_1$ and slope $z_2$", not "our model".
 - **Citations.**
   Cite `[@key]` from `refs.bib`, with a place where it helps, `[@key, §2.3]`.
   Check every entry against Crossref or the publisher's page, because language models invent plausible references.

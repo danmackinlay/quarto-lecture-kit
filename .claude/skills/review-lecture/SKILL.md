@@ -1,21 +1,22 @@
 ---
 name: review-lecture
 description: Have new agents check a lecture for mistakes and unclear passages, and report them without editing it. Use when the author asks for a lecture or a section to be checked or reviewed, or when the write-lecture skill calls for a review. Not for an agent that is itself the reviewer.
-argument-hint: "[lecture file] [section] [full | cut | terms]"
+argument-hint: "[lecture file] [section] [full | cut | terms | exercise]"
 ---
 
 # Review a lecture
 
-There are three reviews, and each has its instructions in a file beside this one.
+There are four reviews, and each has its instructions in a file beside this one.
 
 | Review | Instructions | What it finds |
 |---|---|---|
 | full | `full-review.md` | mistakes, gaps, unclear passages, broken style rules |
 | cut | `cut-review.md` | text that can go |
 | terms | `terms-review.md` | words that carry the argument without being defined |
+| exercise | `exercise-review.md` | exercises that a reader can't start, or solutions they can't follow, without hunting through the lecture |
 
-If the author doesn't say which they want, run the full review and the terms review.
-They can run at the same time, because neither changes the lecture.
+If the author doesn't say which they want, run the full review, the terms review and, if the lecture has exercises, the exercise review.
+They can run at the same time, because none of them changes the lecture.
 
 ## Who reviews
 
@@ -41,6 +42,16 @@ Then tell it to read these files, and no others in the repository:
 
 Name the files in the brief, and say that the reviewer must not edit anything.
 Don't give it your opinion of the lecture, or what earlier reviewers said.
+
+For an exercise review, first copy the exercises to two files outside the repository, one with the solutions and one without:
+
+```sh
+sed -n '/^## Exercises/,$p' <lecture>.qmd > <folder>/with-solutions.qmd
+sed '/^::: {.callout-tip/,/^:::$/d' <folder>/with-solutions.qmd > <folder>/exercises.qmd
+```
+
+Name the two files in the brief, and tell the reviewer to open each file only at the step that asks for it.
+
 To review only a section, say which one, and give the rest of the lecture as context.
 
 ## Findings

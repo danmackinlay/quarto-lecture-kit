@@ -38,7 +38,7 @@ make serve    # show them at http://localhost:8770; Ctrl-C stops it
    Start Claude Code in the repository and type `/write-lecture` with a topic from your outline or its row number, for example `/write-lecture 1`.
    The agent writes a draft, has it reviewed, corrects it, and tells you when it is ready to read.
    The lecture starts with a notice that no person has reviewed it.
-   Four or more review agents read each lecture, so it uses much more of your Claude usage limit than an ordinary request.
+   Five or more review agents read each lecture, so it uses much more of your Claude usage limit than an ordinary request.
    The agent commits its work to git as it goes, and pushes only when you ask.
 3. **Read it.**
    Run `make serve`, open http://localhost:8770, and tell the agent in your own words what is wrong or unclear.
@@ -72,7 +72,7 @@ You can have the reviews without having an agent write the lecture.
 An agent that has just written a lecture is a poor judge of it: it knows what it meant, so it doesn't notice what the text leaves out.
 Every review is therefore by a new agent, which gets the lecture, the ones before it, the outline and the writing rules in `style.md`, but not the conversation that produced them.
 
-A lecture gets two full reviews, for mistakes and unclear passages; one that only looks for text to cut; and one that only looks for words the argument relies on but never defines.
+A lecture gets two full reviews, for mistakes and unclear passages; one that only looks for text to cut; one that tries the exercises without having read the lecture, to find what they leave out; and one that only looks for words the argument relies on but never defines.
 The reviews catch a lot, but they don't replace your own reading.
 
 ## Make it yours
