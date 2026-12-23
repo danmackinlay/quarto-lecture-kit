@@ -16,7 +16,7 @@ Each item and what later uses it:
   Used: any later lecture that fits a mean-field approximation.
 - Reverse and forward KL (@prp-forward).
   Used: the explanation of the underestimate; any later lecture on other divergences.
-- In exercises only: the effect of the choice of latent variables (@exr-updates), and a posterior with two mean-field approximations (@exr-two-points).
+- In exercises only: the effect of the choice of latent variables (@exr-updates), and a posterior with two mean-field approximations, or with a member of the mean-field family that no update changes but whose ELBO is not the largest (@exr-two-points).
 
 Left out: stochastic gradients, reparameterisation, amortised inference, structured families, conjugate exponential families.
 -->
@@ -168,7 +168,9 @@ and it is infinite if $q$ gives positive probability to a region where $r = 0$.
 
 If we draw $\bz$ from $q$, the KL divergence is the expected amount by which its log density under $q$ exceeds its log density under $r$.
 It is never negative, and it is zero if and only if $q$ and $r$ are the same distribution.
-This is Jensen's inequality for the logarithm, which is strictly concave: $-\KL{q}{r} = \E_{\bz \sim q}[\log (r/q)] \le \log \E_{\bz \sim q}[r/q] \le \log 1 = 0$.
+This follows from Jensen's inequality for the logarithm: $-\KL{q}{r} = \E_{\bz \sim q}[\log (r/q)] \le \log \E_{\bz \sim q}[r/q] \le \log 1 = 0$.
+The logarithm is strictly concave, so the divergence is zero only if $r/q$ is constant where $q > 0$, with the constant equal to 1.
+Then $r = q$ wherever $q > 0$, which leaves $r$ no probability anywhere else.
 The divergence is not symmetric: $\KL{q}{r}$ and $\KL{r}{q}$ usually differ.
 
 Now let $q$ be any density for $\bz$, our candidate approximation.
@@ -183,32 +185,34 @@ The expectation of the bracket has a name of its own.
 ## Evidence lower bound
 The *evidence lower bound* (ELBO) of a probability density $q$ for $\bz$ is
 $$
-\ELBO(q) = \E_{\bz \sim q}[\log p(\bz, \bx)] - \E_{\bz \sim q}[\log q(\bz)].
+\ELBO(q) = \E_{\bz \sim q}\left[\log \frac{p(\bz, \bx)}{q(\bz)}\right] = \E_{\bz \sim q}[\log p(\bz, \bx)] - \E_{\bz \sim q}[\log q(\bz)],
 $$
+where the second form requires both of its expectations to be finite.
 :::
 
-The first term is large when $q$ puts most of its probability where the joint density is high.
+In the second form, the first term is large when $q$ puts most of its probability where the joint density is high.
 The second term, with its minus sign, is the *entropy* of $q$, which is larger when $q$ spreads its probability over a larger volume, and which can be negative for a density.
 
 ::: {#prp-identity}
 ## The KL identity
-For every density $q$ for which both terms on the right are finite,
+For every density $q$ for $\bz$,
 $$
-\log p(\bx) = \ELBO(q) + \KL{q}{p(\cdot \mid \bx)}.
+\ELBO(q) = \log p(\bx) - \KL{q}{p(\cdot \mid \bx)},
 $$
+which is $-\infty$ if the divergence is infinite.
 :::
 
 ::: {.proof}
-Take the expectation of @eq-split under $q$.
-The left side does not depend on $\bz$, so it is unchanged.
+Subtract the last term of @eq-split from both sides, and take the expectation under $q$.
+The evidence does not depend on $\bz$, so the expectation leaves $\log p(\bx)$ unchanged.
 :::
 
 The identity has two consequences [@blei2017variational, §2.2].
 The KL divergence is not negative, so $\ELBO(q) \le \log p(\bx)$: the ELBO is a lower bound on the log of the evidence.
-And $\log p(\bx)$ does not depend on $q$, so the $q$ that maximises the ELBO over a set of densities also minimises $\KL{q}{p(\cdot \mid \bx)}$ over that set.
-The ELBO contains only the joint density, so we can maximise it without knowing the evidence.
+And $\log p(\bx)$ does not depend on $q$, so any $q$ that maximises the ELBO over a set of densities also minimises $\KL{q}{p(\cdot \mid \bx)}$ over that set.
+The formula for the ELBO contains the joint density, which we know, but not the evidence, so we can maximise the ELBO without knowing the evidence.
 
-Variational Bayes therefore approximates the posterior by the member with the largest ELBO in a chosen set of densities, the *variational family*.
+Variational Bayes therefore approximates the posterior by a density with the largest ELBO in a chosen set of densities, the *variational family*.
 
 ## The mean-field family {#sec-mean-field}
 
@@ -231,8 +235,8 @@ Then $\E_{-j}[\log p(\bz, \bx)]$ is a function of $z_j$ alone.
 
 ::: {#prp-factor}
 ## Optimal factor
-Fix every factor except $q_j$, and suppose that $\exp \E_{-j}[\log p(\bz, \bx)]$ has a finite, positive integral over $z_j$.
-Then the ELBO is largest, as a function of $q_j$, at
+Fix every factor except $q_j$, and suppose that $\exp \E_{-j}[\log p(\bz, \bx)]$ has a finite, positive integral over $z_j$ and that the other factors have finite entropies.
+Then the ELBO, as a function of $q_j$, has a single maximiser,
 $$
 q_j^*(z_j) \propto \exp \E_{-j}[\log p(\bz, \bx)].
 $$ {#eq-factor}
@@ -242,12 +246,13 @@ We call $q_j^*$ the *optimal factor* given the others.
 
 ::: {.proof}
 The logarithm of a product is a sum, so the entropy of $q$ is the sum of the entropies of its factors.
-The terms of $\ELBO(q)$ that depend on $q_j$ are therefore
+The part of $\ELBO(q)$ that depends on $q_j$ is therefore
 $$
-\E_{z_j \sim q_j}\bigl[\E_{-j}[\log p(\bz, \bx)]\bigr] - \E_{z_j \sim q_j}[\log q_j(z_j)].
+\E_{z_j \sim q_j}\bigl[\E_{-j}[\log p(\bz, \bx)] - \log q_j(z_j)\bigr].
 $$
-By the definition of $q_j^*$, the inner expectation is $\log q_j^*(z_j)$ plus a term that does not depend on $z_j$.
-So $\ELBO(q)$ equals $-\KL{q_j}{q_j^*}$ plus terms that do not depend on $q_j$, and it is largest when $q_j = q_j^*$.
+By the definition of $q_j^*$, the inner expectation is $\log q_j^*(z_j)$ plus a finite term that depends on neither $z_j$ nor $q_j$.
+So $\ELBO(q)$ equals $-\KL{q_j}{q_j^*}$ plus finite terms that do not depend on $q_j$.
+The divergence $\KL{q_j}{q_j^*}$ is zero when $q_j = q_j^*$ and positive otherwise, so the ELBO is largest at $q_j^*$ and nowhere else.
 :::
 
 An *update* of $q_j$ replaces it by $q_j^*$ and leaves the other factors alone.
@@ -260,7 +265,7 @@ By @eq-bayes, $\log p(\bz, \bx)$ is the log posterior density plus a term that d
 $$
 -\tfrac{1}{2} \Lambda_{11} (z_1 - \mu_1)^2 - \Lambda_{12} (z_1 - \mu_1)(z_2 - \mu_2).
 $$
-Let $m_1$ and $m_2$ be the means of the factors $q_1$ and $q_2$.
+Suppose that the factors $q_1$ and $q_2$ have finite means $m_1$ and $m_2$, finite variances and finite entropies.
 These terms are linear in $z_2$, so taking their expectation over $z_2 \sim q_2$ replaces $z_2$ by $m_2$.
 The expectation is quadratic in $z_1$, and completing the square gives
 $$
@@ -278,16 +283,20 @@ $$
 :::
 
 ::: {.proof}
-We show that, from any initial factors with a finite ELBO, updating $q_1$ and $q_2$ alternately, again and again, never lowers the ELBO, and that their product converges to $\hat q$.
+We show that updating $q_1$ and $q_2$ alternately never lowers the ELBO, and that the product of the factors converges to $\hat q$.
 
 Start from any factors with a finite ELBO, and update $q_1$, then $q_2$, then $q_1$ again, and so on.
-By @prp-factor, an update raises the ELBO unless the factor is already optimal.
+By @prp-identity, the KL divergence of their product from the posterior is finite.
+We use one fact without proof: a density whose KL divergence from a Gaussian is finite has finite variances.
+The entropies of the factors are then finite too, because each is at most that of a Gaussian with the same variance, and their sum is the ELBO minus the expected log joint density, which are both finite.
+@prp-factor therefore applies to every update.
+An update raises the ELBO unless the factor is already optimal.
 After one update of each factor, both are Gaussian with variances $1/\Lambda_{11}$ and $1/\Lambda_{22}$, and only their means $m_1$ and $m_2$ still change.
 By @eq-update and then @eq-precision, updating $q_1$ and then $q_2$ multiplies the error $m_2 - \mu_2$ by
 $$
 \left(-\frac{\Lambda_{12}}{\Lambda_{22}}\right) \left(-\frac{\Lambda_{12}}{\Lambda_{11}}\right) = \frac{\Lambda_{12}^2}{\Lambda_{11} \Lambda_{22}} = \rho^2 < 1.
 $$ {#eq-rate}
-So $m_2$ converges to $\mu_2$, and then $m_1$ converges to $\mu_1$: from any initial factors, the updates converge to $\hat q$.
+So $m_2$ converges to $\mu_2$, and then $m_1$ converges to $\mu_1$: from any initial factors with a finite ELBO, the product of the factors converges to $\hat q$.
 The ELBO is continuous in the means, so no initial factors have a larger ELBO than $\hat q$.
 Initial factors other than those of $\hat q$ have a smaller one, because $\hat q$ is the only choice of factors that the updates leave unchanged.
 :::
@@ -345,10 +354,11 @@ The analogy stops at the edges: a path ends abruptly, whereas a posterior densit
 ## Coordinate ascent {#sec-cavi}
 
 Repeating the updates, as in the proof of @prp-gaussian, is an algorithm for any posterior whose optimal factors we can compute.
-*Coordinate ascent variational inference* (CAVI) replaces each factor in turn by its optimal factor (@eq-factor), and repeats until the ELBO increases by less than a chosen tolerance [@blei2017variational, §2.4].
+*Coordinate ascent variational inference* (CAVI) starts from initial factors that we choose, replaces each factor in turn by its optimal factor (@eq-factor), and repeats until the ELBO increases by less than a chosen tolerance [@blei2017variational, §2.4].
 The coordinates in its name are the factors $q_1, \dots, q_d$, not the entries of $\bz$.
 One pass through all the factors is a *sweep*.
-For some posteriors, CAVI converges to factors that are each optimal given the others, but whose ELBO is below that of a mean-field approximation.
+For some posteriors, there is a member of the mean-field family that no update changes, because each of its factors is optimal given the others, but whose ELBO is below that of a mean-field approximation.
+Whether CAVI ends up at such a member depends on the initial factors; @exr-two-points has an example.
 
 For our example, each update is @eq-update.
 To compute the ELBO, we split the joint density in @def-elbo into likelihood and prior:
@@ -455,9 +465,10 @@ close(log_evidence - elbos[-1], -0.5 * np.log(1 - rho**2), atol=1e-3)
 
 The *direction* of a KL divergence is the order of its arguments, which decides the distribution that the expectation is under.
 By @prp-identity, maximising the ELBO minimises the *reverse* KL divergence $\KL{q}{p(\cdot \mid \bx)}$, an expectation under $q$.
-Its integrand $\log\bigl(q(\bz) / p(\bz \mid \bx)\bigr)$ is large where $p(\bz \mid \bx)$ is much smaller than $q(\bz)$.
-A region to which $q$ gives almost no probability adds little, however probable it is under the posterior, because the expectation gives it almost no weight.
-So when no member of the variational family equals the posterior, a member that minimises the reverse divergence tends to give little probability to regions of low posterior density, at the cost of also giving little to some regions of high posterior density, just as the rug of @sec-gaussian stays out of the mud and leaves most of the path bare.
+The log ratio inside that expectation, $\log\bigl(q(\bz) / p(\bz \mid \bx)\bigr)$, is large where $p(\bz \mid \bx)$ is much smaller than $q(\bz)$.
+A region where the posterior density is high, but to which $q$ gives almost no probability, adds little: the log ratio there is large and negative, but its weight $q(\bz)$ is so small that the product is close to zero.
+So when no member of the variational family equals the posterior, a member that minimises the reverse divergence tends to give little probability to regions of low posterior density, at the cost of also giving little to some regions of high posterior density.
+The rug of @sec-gaussian does the same: it stays out of the mud and leaves most of the path bare.
 
 The *forward* KL divergence $\KL{p(\cdot \mid \bx)}{q}$ takes the expectation under the posterior instead, and its minimiser over the mean-field family is usually different.
 
@@ -467,13 +478,19 @@ Among the members $q$ of the mean-field family, $\KL{p(\cdot \mid \bx)}{q}$ is s
 $$
 \tilde q(\bz) = \prod_{j=1}^d p(z_j \mid \bx),
 $$
-provided this smallest value is finite.
+and if that smallest value is finite, no other member attains it.
 :::
 
 ::: {.proof}
-Only the term $-\E_{\bz \sim p(\cdot \mid \bx)}[\log q(\bz)]$ of the divergence depends on $q$.
-For a member $q$ of the mean-field family it equals $-\sum_j \E_{z_j \sim p(\cdot \mid \bx)}[\log q_j(z_j)]$, and each summand is $\KL{p(z_j \mid \bx)}{q_j}$ plus a term that does not depend on $q_j$.
-Each of these divergences is zero, its smallest value, when $q_j$ is the marginal.
+For a member $q$ of the mean-field family,
+$$
+\log \frac{p(\bz \mid \bx)}{q(\bz)} = \log \frac{p(\bz \mid \bx)}{\tilde q(\bz)} + \sum_{j=1}^d \log \frac{p(z_j \mid \bx)}{q_j(z_j)}.
+$$
+The expectation under the posterior is
+$$
+\KL{p(\cdot \mid \bx)}{q} = \KL{p(\cdot \mid \bx)}{\tilde q} + \sum_{j=1}^d \KL{p(z_j \mid \bx)}{q_j}.
+$$
+Only the sum depends on $q$, and it is zero if and only if each $q_j$ is the posterior's marginal density of $z_j$.
 :::
 
 The variances of $\tilde q$ are those of the posterior: in our example, $\Sigma_{11}$ and $\Sigma_{22}$.
@@ -515,16 +532,16 @@ What kind of $q$ does each term favour?
 Start from @eq-three-terms.
 The terms $\E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)]$ are $-\KL{q}{p}$.
 
-The first term increases as $q$ concentrates around the maximum likelihood estimate of $\bz$; no density attains the limit.
-The second is largest when $q$ is the prior.
+The expected log-likelihood $\E_{\bz \sim q}[\log p(\bx \mid \bz)]$ favours a $q$ that is concentrated where the likelihood is highest.
+The term $-\KL{q}{p}$ is largest when $q$ is the prior.
 Over all densities, the sum of the two terms is largest at the posterior.
 :::
 
 ::: {#exr-updates}
 ## Updates without the posterior mean
-For the straight-line model (@eq-line), apply @prp-factor to the joint density directly, and write the mean of $q_1^*$ in terms of $m_2$, the data, $\sigma^2$ and $\tau^2$ only.
+For the straight-line model of @sec-line, apply @prp-factor to the joint density directly, and write the mean of $q_1^*$ in terms of $m_2$, the data, $\sigma^2$ and $\tau^2$ only.
 Then suppose the inputs are centred, so that $\sum_i t_i = 0$.
-How does $\hat q$ differ from the posterior in that case?
+How does $\hat q$ compare with the posterior in that case?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -535,10 +552,10 @@ $$
 \E_{z_1 \sim q_1^*}[z_1] = \frac{1}{\Lambda_{11}\, \sigma^2} \sum_i (x_i - m_2 t_i).
 $$
 
-If the inputs are centred, then $\Lambda_{12} = \sum_i t_i / \sigma^2 = 0$, so the posterior is itself a product of two independent Gaussians.
-It belongs to the mean-field family, so $\hat q$ is the posterior.
+If the inputs are centred, then $\Lambda_{12} = \sum_i t_i / \sigma^2 = 0$, so $z_1$ and $z_2$ are independent under the posterior.
+The posterior therefore belongs to the mean-field family, so $\hat q$ is the posterior.
 Centring makes $z_1$ the height of the line at the average input instead of at $t = 0$, so the same prior now describes a slightly different model.
-The reverse KL divergence of a mean-field approximation from the posterior is usually smaller when we write the model in latent variables that are only weakly dependent under the posterior than when they are strongly dependent.
+So how close $\hat q$ is to the posterior depends on which two latent variables we use to describe the line: the smaller the absolute value of their posterior correlation $\rho$, the smaller $\KL{\hat q}{p(\cdot \mid \bx)}$ (@exr-gap).
 :::
 
 ::: {#exr-gap}
@@ -566,18 +583,28 @@ As $|\rho| \to 1$ the gap grows without bound: the posterior spreads along a lin
 
 ::: {#exr-two-points}
 ## A posterior on two points
-The definitions of the KL divergence and the mean-field family also apply to discrete distributions, with probabilities in place of densities.
-Let the posterior put probability $\tfrac{1}{2}$ on $(0, 0)$ and $\tfrac{1}{2}$ on $(1, 1)$.
-Find every member of the mean-field family that minimises the reverse KL divergence, and the one that minimises the forward divergence.
+The definitions of the KL divergence, the ELBO and the mean-field family, and @prp-identity, @prp-factor and @prp-forward, also apply to discrete distributions, with probabilities in place of densities and sums in place of integrals.
+In an expectation, values of $\bz$ that have probability zero contribute nothing.
+Let $z_1$ and $z_2$ each take the value 0 or 1, and let the posterior put probability $\tfrac{1}{2}$ on $(0, 0)$ and $\tfrac{1}{2}$ on $(1, 1)$.
+
+(a) Find every member of the mean-field family that minimises the reverse KL divergence, and the one that minimises the forward divergence.
+(b) Now let the posterior put probability 0.3 on $(0, 0)$ and 0.7 on $(1, 1)$.
+    What do the updates do if CAVI starts with all the probability of $q$ on $(0, 0)$?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-The reverse divergence is finite only if $q$ puts no probability on $(0, 1)$ or $(1, 0)$.
+(a) The reverse divergence is finite only if $q$ puts no probability on $(0, 1)$ or $(1, 0)$.
 For a member $q$ of the mean-field family, those probabilities are $q_1(0)\, q_2(1)$ and $q_1(1)\, q_2(0)$, and they are both zero only if $q$ puts all its probability on $(0, 0)$ or all of it on $(1, 1)$.
 Each of these two choices has divergence $\log 2$, so there are two minimisers.
 Each one gives zero probability to one of the posterior's two points, and has zero variance for both latent variables.
 
 By @prp-forward, the forward divergence is smallest at the product of the marginals, which is uniform on all four points of $\{0, 1\}^2$.
 It puts half of its probability on points that have probability zero under the posterior.
+
+(b) They leave $q$ unchanged.
+While $q_2$ puts all its probability on 0, any probability that $q_1$ gives to 1 falls on $(1, 0)$, where the posterior probability is zero, so the reverse divergence is infinite and the ELBO is $-\infty$.
+So the optimal factor $q_1^*$ given this $q_2$ puts all its probability on 0, and by the same argument so does $q_2^*$ given this $q_1$.
+The reverse divergence there is $\log(1/0.3)$, whereas with all the probability on $(1, 1)$ it is only $\log(1/0.7)$.
+So CAVI ends at a member of the mean-field family whose ELBO is not the largest.
 :::
