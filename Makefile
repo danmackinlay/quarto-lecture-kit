@@ -16,4 +16,4 @@ serve:
 
 # Prose lint (Vale; run `vale sync` once first), then the cross-reference check. Runs both, fails if either does.
 lint:
-	@vale *.qmd *.md; status=$$?; uv run scripts/check-lecture-xrefs.py || status=1; exit $$status
+	@vale *.qmd *.md .claude/skills; status=$$?; uv run scripts/check-lecture-xrefs.py || status=1; exit $$status

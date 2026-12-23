@@ -1,7 +1,7 @@
 # Variational Bayes {#sec-variational-bayes}
 
 <!--
-Scope (README.md, "Scope").
+Scope list.
 Each item and what later uses it:
 
 - The posterior of the straight-line model, in closed form.

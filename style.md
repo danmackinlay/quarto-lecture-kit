@@ -1,6 +1,6 @@
 # Writing rules for the lectures
 
-These rules are for everyone who writes or reviews a lecture: writing agents read this file, and review agents get all of it.
+The agents that write and review the lectures follow these rules, and the author can change them.
 When two rules conflict, the higher level wins: 3 (definitions and notation) beats 4 (clarity and pacing) beats 5 (surface style).
 Correctness and the author's instructions in the current session (level 1) and scope (level 2) beat all of them.
 
@@ -111,3 +111,9 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
 - **Section openers** are optional: open a section with a sentence saying what it does only if that says something the heading doesn't.
 - **Source text.**
   One sentence per line, however long, and a blank line between paragraphs, because diffs then show which sentences changed.
+
+## Changing these rules
+
+- Add a rule only for a problem that has occurred.
+- State it as a short instruction in general form, under the level it belongs to, with its reason and one example.
+- If it conflicts with an existing rule, change the older rule in the same edit.
