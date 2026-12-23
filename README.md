@@ -20,7 +20,8 @@ make book     # render the whole book into _book/
 make serve    # serve it at http://localhost:8765; Ctrl-C stops it
 ```
 
-The first render installs the Python packages and runs each lecture's code; later renders re-run only lectures that changed.
+The first `make` command installs the Python packages.
+The first render runs each lecture's code, and later renders re-run only lectures that changed.
 Use the server rather than opening `_book/index.html`, because the book's search needs it.
 
 To render one lecture and leave the other pages alone:
@@ -86,6 +87,7 @@ Write one lecture at a time.
 6. **Terms review.**
    A fourth new agent does the terms review task below and nothing else.
    It comes last, so that it reads the wording the earlier rounds added.
+   Give any new wording its fixes bring in the same review.
 7. **Check.**
    Run `make lint`, render the lecture, look at every figure, and set the lecture's status in `index.qmd` to *draft*.
 8. **Read.**
