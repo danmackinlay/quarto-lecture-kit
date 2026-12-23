@@ -30,6 +30,7 @@ Work in this order, because once you have read the lecture nothing looks missing
 6. **Layout.**
    Check that each lettered part starts on its own line, in the exercise and in its solution: the source needs a blank line before "(a)", unless it comes straight after a heading.
    Later lines and paragraphs of a part need indenting by four spaces, or they fall outside it.
+   A later line must not start with a bracketed letter, such as "(a) shows that", because the page turns it into a nested list.
 
 Report each gap with the exercise's label, the line, what is missing, and the fix.
 Prefer a few words in the exercise ("the slope $z_2$") to a link, and a link to a new paragraph.
