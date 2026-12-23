@@ -3,6 +3,7 @@
 A starting point for writing lectures as a [Quarto](https://quarto.org) book with an AI coding agent.
 Python code inside each lecture draws its figures, and fresh agents review each lecture before a person reads it.
 The example is one short lecture on variational Bayes, `01-variational-bayes.qmd`.
+AI agents wrote and reviewed it, and no person has reviewed it yet.
 
 This file is the process.
 The writing rules are in `style.md`, and figure recipes are in `figures.md`.
@@ -15,16 +16,16 @@ Then, from the repository root:
 
 ```sh
 vale sync     # fetch the prose lint rules, once
-make lint     # lint the prose and check cross-references
+make lint     # lint the prose and look for typed lecture numbers
 make book     # render the whole book into _book/
 make serve    # serve it at http://localhost:8770; Ctrl-C stops it
 ```
 
 The first `make` command installs the Python packages.
-Quarto stores each lecture's results, so only the first render runs all the code.
+Quarto stores each lecture's results, so later runs of `make book` re-run only the lectures whose files have changed.
 Search works only when the book is served, not when its files are opened directly.
 
-To render one lecture and leave the other pages alone:
+To run and render one lecture, and leave the other pages alone:
 
 ```sh
 make lecture F=01-variational-bayes.qmd
@@ -32,23 +33,20 @@ make lecture F=01-variational-bayes.qmd
 
 To replace the example with your own lectures:
 
-1. In `_quarto.yml`, set the title and author, and list your files under `chapters:`.
+1. In `_quarto.yml`, set the title and author.
 2. In `index.qmd`, describe your reader and write your outline.
-3. Replace `01-variational-bayes.qmd`, `refs.bib` and the maths macros in `_macros.qmd`.
-4. In `style.md`, replace the examples and the two tables with your own.
-5. Start an agent in the repository and ask it for the first lecture.
+3. Start an agent in the repository and ask it for the first lecture.
    `CLAUDE.md` points it at these files; if your agent looks for `AGENTS.md`, rename it.
+4. Keep `01-variational-bayes.qmd` as a model until your first lecture is finished.
+   Then delete it, along with its line in `_quarto.yml`, its entry in `refs.bib` and the macros you don't use.
+   `grep -n variational *.md Makefile` finds the places that still mention it.
+5. Replace the examples and tables in `style.md` with your own as your lectures grow.
 
-## Rule priority
+Name each lecture `NN-name.qmd`, such as `02-gradients.qmd`; the check for typed lecture numbers looks only at files with such names.
 
-When two rules conflict, the higher one wins:
+## Changing the rules
 
-1. Correctness, and the author's instructions in the current session.
-2. Scope and structure ("Scope" below).
-3. Definitions and notation.
-4. Clarity and pacing.
-5. Surface style; lint covers levels 4 and 5 only, so a higher rule beats a lint alert.
-
+The opening of `style.md` says which rule wins when two conflict.
 To add a rule, state it in general form as a short imperative at its level, with its reason and one example.
 Add one only for a problem that has occurred, and if it conflicts with an existing rule, edit the older rule in the same change.
 
@@ -58,6 +56,7 @@ Each lecture covers one topic, and the lectures come in dependency order, as a t
 
 - **Scope list.**
   Before writing a lecture, write its scope list in an HTML comment at the top of the file: the results it covers, each with what later uses it, and what is left out.
+  The comment stays in the published page's source, so keep private notes out of it.
   `01-variational-bayes.qmd` has an example.
 - **Placeholders.**
   A section that belongs in the lecture but isn't needed yet stays as a heading, a sentence on what goes there, and "not written yet".
@@ -67,34 +66,39 @@ Each lecture covers one topic, and the lectures come in dependency order, as a t
 
 ## The loop
 
-Each lecture goes through these steps.
-Write one lecture at a time.
+Write one lecture at a time, and take it through these steps.
+Commit whenever it helps, as long as the status in `index.qmd` is true.
 
 1. **Write.**
-   Write the lecture from its scope list, following `style.md`, and add it to `chapters:` in `_quarto.yml`.
+   Write the lecture from its scope list, following `style.md`, add it to `chapters:` in `_quarto.yml`, and set its status in `index.qmd` to *unreviewed*.
    Write the body first, and the *opening* (the text before the first section, about 400 words at most) after the first review round, from that round's reverse outline.
 2. **Review round.**
    A new agent does the review tasks below.
+   Tell it that the opening is not written yet.
 3. **Triage, then revise.**
    Check each criticism against the scope list, and drop those that ask for material outside it.
    Fix a valid criticism by rewriting the paragraph it concerns, in your own words.
-   Don't add a sentence, and don't paste the reviewer's: patches pile up, and the paragraph loses its thread.
+   Don't just append a sentence, and don't paste the reviewer's.
    Then cut what the rewrite makes redundant.
    A round that lengthens the lecture needs a reason.
 4. **Second review round**, with another new agent, then triage and revise again.
 5. **Cut-only round.**
-   A third new agent gets the same material, but its tasks are only task 4, the opening check in task 6, and "Propose only cuts and merges, never additions."
+   A third new agent does the cut-only task below; make the cuts you agree with.
 6. **Terms review.**
    A fourth new agent does the terms review task below and nothing else.
    It comes last, so that it reads the wording the earlier rounds added.
-   Give any new wording its fixes bring in the same review.
+   If its fixes add new wording, another new agent does a terms review of that wording.
 7. **Check.**
-   Run `make lint`, render the lecture, look at every figure, and set the lecture's status in `index.qmd` to *draft*.
+   Run `make lint` and `make book`.
+   Clear the lint alerts ("Lint" below), and fix any "Unable to resolve crossref" warning, which doesn't stop the render.
+   Look at every figure, and set the lecture's status to *draft, not reviewed by a person*.
+   Say the same in a callout at the top of the lecture, as `01-variational-bayes.qmd` does.
 8. **Read.**
-   A person reads the lecture and asks questions.
+   A person reads the lecture and asks questions; set the status to *partly read by* that person.
    When an answer clears something up, edit the section that defines the concept, not the sentence that prompted the question.
-   New or reworded text goes to a new reviewer and a terms review before it is committed; text that is only cut, merged or renamed needs neither.
-   Once somebody has read the whole lecture closely and their corrections are in, set the status to *signed off by* that person, adding to any names already there.
+   Before you commit new or reworded text, one new agent does the review tasks on the changed section, with the whole lecture as context, and another does a terms review of the new wording.
+   Text that is only cut, merged or renamed needs neither.
+   Once somebody has read the whole lecture closely and their corrections are in, set the status to *signed off by* that person, adding to any names already there, and remove the callout.
 
 ### Fresh reviewers
 
@@ -103,13 +107,13 @@ The writer has seen the plan, the sources and the conversation, so it can't tell
 In Claude Code, the Agent tool starts one; elsewhere, open a new session.
 Use the strongest model you have.
 
-Give the reviewer what the reader will have, and nothing else:
+Give the reviewer only:
 
 - the earlier lectures, introduced as "the reader has read these";
 - the outline in `index.qmd`;
-- the lecture, including its scope list;
+- the lecture's `.qmd` file, including its scope list, and images of its rendered figures (`figures.md` says where they are);
 - `style.md`;
-- one of the two task blocks below.
+- one of the three task blocks below.
 
 Don't give it this file, the conversation, or your own opinion of the lecture.
 
@@ -150,6 +154,19 @@ every place that breaks style.md, and also:
 Do not edit any file. End with a short overall verdict.
 ```
 
+### Cut-only task
+
+```text
+Read the lecture as its intended reader, who is described in the outline and has
+read only the earlier lectures listed above. Write a reverse outline, one line per
+paragraph saying what it establishes. Mark lines that repeat another or belong
+elsewhere, passages longer than their content needs, and, in the opening (the text
+before the first section), any claim repeated in the body.
+
+Propose only cuts and merges, never additions, and only where the reader loses
+nothing. Do not edit any file.
+```
+
 ### Terms review task
 
 This is the reviewer's only job: don't combine it with the tasks above.
@@ -173,13 +190,14 @@ word or definition to use instead. Do not edit any file.
 ## Lint
 
 `make lint` runs Vale with the [vale-human](https://github.com/danmackinlay/vale-human) rules, then `scripts/check-lecture-xrefs.py`.
+It fails only on errors, so read its output for warnings too.
 Rephrase to clear every error and warning, unless the alert's own message allows a technical use and this is one; treat a suggestion as a prompt to check what you meant.
 Lint catches habits of wording, not mistakes, so it doesn't replace a review.
 
 ## Rendering
 
 - Renders queue: `scripts/render.py` waits for any other render to finish, so several agents can work at once.
-- `freeze: auto` re-runs a lecture's code only when its own file changes.
+- `make book` doesn't notice changes outside a lecture's own file.
   After editing `_macros.qmd`, `matplotlibrc` or the Python packages, delete `_freeze/` and run `make book`.
 - Add a Python package with `uv add <package>`.
 - Avoid `quarto preview` when several agents share the repository, because it renders outside the queue.

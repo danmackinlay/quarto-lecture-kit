@@ -11,10 +11,13 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
 
 - **Definitions.**
   Define a term before making claims about it, formally where that explains more, because claims about an undefined term are empty.
-  Build a new concept from something the reader has met before giving its formula, as the evidence lower bound from Bayes' theorem.
+  Build a new concept from something the reader has met before giving its formula: derive the evidence lower bound from Bayes' theorem, then name it.
   State a concept in general first, then specialise it (the mean-field family, then its best member for a Gaussian posterior); otherwise it seems to be about the special case.
   Say what a thing is before what it is not: a contrast ("X, not Y") follows the completed definition, and only where confusion is likely.
-  Gloss a hand-waving phrase ("what the bound loses") with the set, map or equation it stands for, and write a worked calculation as a display next to the definition it illustrates, not as narrated steps.
+- **Vague phrases.**
+  Replace a phrase such as "what the bound loses" with the set, map or equation it stands for ($\log p(\boldsymbol{x}) - \mathcal{L}(q)$).
+- **Worked calculations.**
+  Write a calculation as a display next to the definition it illustrates, not as narrated steps.
 - **No overclaiming.**
   A heading or sentence stating a result keeps its hypotheses, or names the object instead: "for a Gaussian posterior, mean-field underestimates the variances", not "mean-field underestimates uncertainty".
   Write "as", or name the map, when one object represents another, and keep "is" for identity or a definition, because a representation depends on choices the identity hides: a Gaussian *as* a mean vector and a covariance matrix.
@@ -22,9 +25,11 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   A reader can tell from each sentence alone what it refers to.
   Give every object that later text refers to a symbol whose arguments show what it depends on, define it once, and use it: $\mathcal{L}(q)$, not "the objective's value".
   A back-reference names what it points at: "the KL identity", not "the identity above"; "the mean of $q_2$", not "the other mean".
-  An analogy names the concept it illustrates and says which part corresponds to which ("the path is the region where the posterior density is high, and the rug is $q$"), and is named again each time it recurs.
   Use "the" only for something unique; otherwise "a".
   Check that a new letter clashes with nothing in the book, and put a symbol used in more than one lecture in `_macros.qmd`.
+- **Analogies.**
+  An analogy names the concept it illustrates, says which part corresponds to which ("the path corresponds to the region where the posterior density is high, and the rug to $q$"), and is named again each time it recurs.
+  State its limits once, where it is introduced.
 - **Words used as terms.**
   An ordinary word is a term wherever the argument depends on its exact meaning.
   Use the word already defined for that thing ("factor", not "component"); otherwise, by default, the field's standard word, checked in the source you cite ("evidence", not "total probability").
@@ -49,7 +54,7 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
 - **Say which space.**
   Say which space a direction, vector, contour or arrow is in, because figures of different spaces look alike: "contours in the space of latent variables", not "contours".
 - **Expectations.**
-  Write the variable and its distribution under an expectation, $\mathbb{E}_{\boldsymbol{z} \sim q}[\cdot]$, because reverse and forward KL divergences differ only in that distribution.
+  Write the variable and its distribution under an expectation, $\mathbb{E}_{\boldsymbol{z} \sim q}[\cdot]$, because an expectation under $q$ and one under the posterior are easy to confuse.
 - **Terminology.**
 
   | Use | Avoid | Because |
@@ -77,11 +82,9 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Give a re-used, non-intuitive concept an intuition pump where it is introduced, with a diagram where possible.
   Three things often help, and none is required: a familiar object the concept behaves like; its simplest example; and a near-miss, an object that fails one condition of the concept, with what that changes.
   Write unlike parts (an analogy, an example, a contrast) as short paragraphs, not a list, because a list implies items of a like kind.
-  State an analogy's limits once, where it is introduced.
 - **Cross-references.**
   Refer to material elsewhere by linking to its label, never with a summary or preview, because the book is hypertext.
   Never write a lecture or section number by hand, since they go stale: `@sec-<chapter id>` renders "Lecture N", and an item's label renders its own number.
-  `make lint` checks for typed lecture numbers.
   Link the most specific item the sentence relies on: "@prp-identity shows why", not "@sec-elbo shows why".
   Name the content, never the layout ("the variances in @eq-update", not "the formula at the top of the section"); naming a figure's panels, "panel (a)", is fine.
 - **Figures and tables.**

@@ -3,21 +3,24 @@
 Read this when making or changing a figure in a lecture.
 The rules on when to draw a figure are in `style.md`, "Figures and tables".
 
+Rendered figures are SVG files in `_book/<lecture>_files/figure-html/`.
+To look at one, take a screenshot of the served page, or convert the file to PNG.
+
 ## Static figures
 
 - Use matplotlib for two-dimensional figures.
 - `matplotlibrc` sets the font, so don't set one in a lecture.
 - Write number sets in figure text as Unicode, ℝ.
 - Label vectors with `\boldsymbol{z}` and matrices with `\mathrm{T}`, matching the lectures' typography.
-- Give one colour one meaning throughout a lecture: in `01-variational-bayes.qmd`, blue is always the posterior.
+- Give one colour one meaning throughout a lecture: in `01-variational-bayes.qmd`, blue is always the posterior and orange the mean-field approximation.
 - Use the same axes and scales in panels that the reader should compare.
 
 ## Captions
 
-- Caption a generated figure with a cross-reference div, so the caption can hold real maths: wrap the code cell in `::: {#fig-name}` … `:::`, and write the caption as the div's last paragraph.
+- Caption a generated figure with a cross-reference div, so the caption is ordinary Markdown, with maths and cross-references: wrap the code cell in `::: {#fig-name}` … `:::`, and write the caption as the div's last paragraph.
   Leave `#| label:` and `#| fig-cap:` out of the cell.
   `@fig-mean-field` in `01-variational-bayes.qmd` is an example.
-- A `#| fig-cap:` caption can't hold LaTeX, and `fig-subcap` inside a div is silently dropped, so name panels "(a)" and "(b)" in the figure and the caption.
+- `fig-subcap` inside a div is silently dropped, so name panels "(a)" and "(b)" in the figure and the caption.
 
 ## Three-dimensional figures
 
