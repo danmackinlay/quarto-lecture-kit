@@ -60,6 +60,7 @@ Each review in these steps is by a new agent; the `review-lecture` skill says ho
 4. **Second full review**, then revise again.
 5. **Cut-only review**, then make the cuts you agree with.
 6. **Exercise review**, then fix the exercises.
+   Then get a cut-only review of the exercises, because the fixes make them longer.
 7. **Terms review**, last, so that it reads the wording the earlier rounds added.
    If its fixes add new wording, run another terms review on that wording.
 8. **Check.**
@@ -86,7 +87,7 @@ Each review in these steps is by a new agent; the `review-lecture` skill says ho
   If the answer clears something up, edit the section that defines the concept, not the sentence that prompted the question.
 - **Review of the changes.**
   Before you commit new or reworded text, get a full review of the section it is in and a terms review of the new wording, and revise as in step 3.
-  New or changed exercises also get an exercise review.
+  New or changed exercises also get an exercise review, then a cut-only review.
   Text that is only cut or moved needs no review, and nor does a corrected spelling, number or label.
   Then run the checks in step 8, leaving the status alone, and show the author the new wording.
 - **Status.**

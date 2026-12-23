@@ -105,6 +105,8 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Start each part, "(a)", "(b)", on its own line, with a blank line before "(a)" and later lines of a part indented by four spaces, in solutions too; without the blank line, the page runs the parts together in one paragraph.
   Don't start a later line with a bracketed letter, such as "(a) shows that", which the page turns into a nested list; write "Part (a) shows that".
   Say in the exercise, or link to, what each symbol and named example is, and do the same in the solution, because readers go straight to an exercise without rereading the lecture: "the straight-line model of @eq-line, with intercept $z_1$ and slope $z_2$", not "our model".
+  Say set-up that several exercises share once, in a short paragraph at the head of the section, give the heading a label, as in `## Exercises {#sec-gradients-exercises}`, and link to it from each exercise that uses it ("In the set-up of @sec-gradients-exercises, take ...").
+  Where a link goes straight to a formula or definition, don't restate it as well, least of all in a solution.
 - **Citations.**
   Cite `[@key]` from `refs.bib`, with a place where it helps, `[@key, §2.3]`.
   Check every entry against Crossref or the publisher's page, because language models invent plausible references.
