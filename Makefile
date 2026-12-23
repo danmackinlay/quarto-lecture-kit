@@ -10,9 +10,9 @@ lecture:
 	@test -n "$(F)" || { echo "usage: make lecture F=<lecture>.qmd"; exit 2; }
 	uv run scripts/render.py $(F) --to html
 
-# Serve the rendered book at http://localhost:8765. Ctrl-C stops it.
+# Serve the rendered book at http://localhost:8770. Ctrl-C stops it.
 serve:
-	uv run python -m http.server 8765 --bind 127.0.0.1 --directory _book
+	uv run python -m http.server 8770 --bind 127.0.0.1 --directory _book
 
 # Prose lint (Vale; run `vale sync` once first), then the cross-reference check. Runs both, fails if either does.
 lint:

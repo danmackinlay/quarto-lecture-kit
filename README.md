@@ -17,7 +17,7 @@ Then, from the repository root:
 vale sync     # fetch the prose lint rules, once
 make lint     # lint the prose and check cross-references
 make book     # render the whole book into _book/
-make serve    # serve it at http://localhost:8765; Ctrl-C stops it
+make serve    # serve it at http://localhost:8770; Ctrl-C stops it
 ```
 
 The first `make` command installs the Python packages.
