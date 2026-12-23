@@ -101,7 +101,7 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Write a computed value in the text with inline code, `` `{python} f"{rho:.2f}"` ``, not by hand, so the text and the figures can't disagree.
   Where a formula and a computation should agree, assert it in a cell, which stops the render if they don't.
 - **Exercises.**
-  End each lecture with 3–6 exercises, with solutions in a callout that starts collapsed.
+  End each lecture with 3–6 exercises, each followed by its own solution in a callout that starts collapsed (as in `01-variational-bayes.qmd`), not one box of solutions at the end, so that a reader can check one answer without scrolling past the other questions or seeing their solutions.
   Start each part, "(a)", "(b)", on its own line, with a blank line before "(a)" and later lines of a part indented by four spaces, in solutions too; without the blank line, the page runs the parts together in one paragraph.
   Don't start a later line with a bracketed letter, such as "(a) shows that", which the page turns into a nested list; write "Part (a) shows that".
   Say in the exercise, or link to, what each symbol and named example is, and do the same in the solution, because readers go straight to an exercise without rereading the lecture: "the straight-line model of @eq-line, with intercept $z_1$ and slope $z_2$", not "our model".
