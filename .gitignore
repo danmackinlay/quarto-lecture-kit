@@ -1,5 +1,6 @@
 # Quarto output and cache
 /_book/
+/_pdf/
 /_freeze/
 /_figures/
 /.quarto/

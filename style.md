@@ -93,6 +93,10 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Give every figure and table a caption and a label (`#fig-…`, `#tbl-…`), so text can link to it by content.
   The outline table in `index.qmd` is an exception.
   Recipes are in `figures.md`.
+- **Margin notes.**
+  Put a remark that the argument doesn't need, such as another field's name for the same thing, in a margin note, `::: {.column-margin}` … `:::`, so that it doesn't interrupt the text.
+  Place it directly after the paragraph it is about: the web page prints it beside the start of that paragraph.
+  Never define a term or make a step of the argument there, because readers skip margin notes.
 - **Numbers from code.**
   Write a computed value in the text with inline code, `` `{python} f"{rho:.2f}"` ``, not by hand, so the text and the figures can't disagree.
   Where a formula and a computation should agree, assert it in a cell, which stops the render if they don't.

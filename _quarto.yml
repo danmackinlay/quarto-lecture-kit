@@ -23,7 +23,11 @@ language:
 
 filters:
   - math-punct.lua
+  # Passes the macros in _macros.qmd to LaTeX for the PDF.
+  - macros-latex.lua
   - quarto
+  # Makes links between lectures work in the PDF.
+  - pdf-links.lua
 
 execute:
   freeze: auto
@@ -37,3 +41,24 @@ format:
     number-sections: true
     html-math-method: katex
     fig-format: svg
+  pdf:
+    documentclass: scrreprt
+    number-sections: true
+    fig-format: pdf
+    # KaTeX defines these itself, so _macros.qmd doesn't; LaTeX needs them.
+    include-in-header:
+      text: |
+        \providecommand{\R}{\mathbb{R}}
+        \providecommand{\Z}{\mathbb{Z}}
+        \providecommand{\N}{\mathbb{N}}
+        \DeclareMathOperator*{\argmin}{arg\,min}
+        \DeclareMathOperator*{\argmax}{arg\,max}
+        % Quarto sets margin notes with \marginnote, which prints two nearby notes on top of each
+        % other; \marginpar takes the same arguments and moves a note down to clear the one above.
+        \AtBeginDocument{\let\marginnote\marginpar}
+        % The PDF's maths font has no separate bold version, so \boldsymbol would do nothing;
+        % \symbf uses the font's own bold letters, and ISO style makes them italic, as in KaTeX.
+        \unimathsetup{bold-style=ISO}
+        \AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbf{#1}}}
+        % Smaller code, so that lines of up to about 65 characters fit beside the wide margin.
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\footnotesize}

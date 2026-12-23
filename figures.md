@@ -30,6 +30,7 @@ The example lecture has none, so plotly is not installed; add it with `uv add pl
 - Use plotly, so the reader can drag to rotate, and end the caption with "Drag the figure to rotate it."
 - End the cell with `HTML(fig.to_html(include_plotlyjs="cdn", include_mathjax=False, full_html=False))`, where `HTML` comes from `IPython.display`.
   `fig.show()` loads MathJax, which blanks the page's KaTeX displays.
+- The PDF can't show a plotly figure, so if you need the PDF, also draw a static version for it, inside `::: {.content-visible when-format="pdf"}`.
 - Plotly's three-dimensional text can't typeset LaTeX.
   Write labels inside the figure as plain text with `<i>` and `<sub>`, and keep the maths in the caption.
 - Set `layout.font.family` to `"STIX Two Text, STIXGeneral, serif"`, because the stylesheet can't reach the figure's text.

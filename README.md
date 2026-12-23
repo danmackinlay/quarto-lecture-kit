@@ -2,7 +2,7 @@
 
 A starting point for writing lectures as a [Quarto](https://quarto.org) book with an AI coding agent.
 Python code in each lecture draws its figures, and a series of AI reviewers checks each draft for mistakes and unclear passages before you read it.
-Quarto can make web pages, slides and PDFs; the kit is set up for web pages.
+It makes web pages, and can also make one PDF of all the lectures.
 
 There is a short example lecture on variational Bayes, `01-variational-bayes.qmd`.
 An AI agent wrote it, other AI agents reviewed it, and no person has reviewed it yet.
@@ -16,6 +16,9 @@ You need macOS or Linux, and:
 - [Vale](https://vale.sh/docs/install) 3.18 or later, which checks the prose;
 - `git` and `make`;
 - a coding agent. The kit is written for [Claude Code](https://claude.com/claude-code); see "Other agents" for the rest.
+
+For the PDF, you also need LaTeX.
+If you don't have it, `quarto install tinytex` installs a small version.
 
 Then clone or fork this repository, and run these commands in it:
 
@@ -48,7 +51,10 @@ make serve    # show them at http://localhost:8770; Ctrl-C stops it
 Keep the example's file until your first lecture is finished, because the agent uses it as a model.
 Then ask the agent to remove it.
 
-To publish the book, put the contents of `_book/` on any web host.
+To make a PDF of all the lectures, run `make pdf`; it goes in `_pdf/`.
+The solutions to the exercises, which start folded on the web pages, are open in the PDF.
+
+To publish the web pages, put the contents of `_book/` on any web host.
 That includes every lecture in `chapters:` in `_quarto.yml`, whether or not anyone has reviewed it.
 
 ### Lectures you write yourself
@@ -103,6 +109,11 @@ The agent's instructions are ordinary Markdown files.
 If your agent looks for `AGENTS.md`, copy `CLAUDE.md` to that name.
 If it doesn't support skills, ask it to follow `.claude/skills/write-lecture/SKILL.md` or `.claude/skills/review-lecture/SKILL.md`.
 If it can't start other agents, it will ask you to open a new session for each review.
+
+## Contributors
+
+- Dan MacKinlay
+- Cheng Soon Ong wrote the PDF build and its two filters, `macros-latex.lua` and `pdf-links.lua`.
 
 ## Licence
 

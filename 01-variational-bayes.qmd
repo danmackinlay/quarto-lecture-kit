@@ -114,12 +114,16 @@ Suppose we observe $x_1, \dots, x_n$ at known inputs $t_1, \dots, t_n$, and mode
 $$
 x_i = z_1 + z_2 t_i + \varepsilon_i, \qquad \varepsilon_i \sim \Normal(0, \sigma^2) \text{ independently.}
 $$ {#eq-line}
+
 The intercept $z_1$ and the slope $z_2$ are *latent variables*: the unobserved quantities whose posterior we want.
-In regression they are usually called parameters.
 The noise variance $\sigma^2$ is known.
 Collect the observations in $\bx \in \R^n$ and the latent variables in $\bz = (z_1, z_2) \in \R^2$, and let $\mT$ be the $n \times 2$ matrix with rows $(1, t_i)$.
 Give $\bz$ the prior $\Normal(\bzero, \tau^2 \mI)$.
 Together, @eq-line and this prior are the *straight-line model*.
+
+::: {.column-margin}
+In regression, the intercept and slope are usually called parameters.
+:::
 
 The prior times the likelihood is the exponential of a quadratic function of $\bz$, so the posterior is a Gaussian $\Normal(\bmu, \Sigma)$, with
 $$

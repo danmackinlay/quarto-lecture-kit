@@ -27,6 +27,9 @@ If you were started as a reviewer, read only the files your brief names, and ski
   `make book` re-runs a lecture's code only if the lecture's own file has changed.
   After changing `_macros.qmd`, `matplotlibrc` or the Python packages, delete `_freeze/` and run it.
   An "Unable to resolve crossref" warning doesn't stop the render, but it needs fixing.
+- `make pdf` builds one PDF of all the lectures, in `_pdf/`.
+  Run it after changing `_macros.qmd`, because a macro that only KaTeX understands breaks it.
+  The PDF's font has no Greek, so a Greek letter typed outside maths is silently left out: write `$\alpha$`.
 - `make serve` shows the book at http://localhost:8770.
 - Add a Python package with `uv add <package>`.
 - Run `make lint` before each commit.
