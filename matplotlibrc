@@ -1,0 +1,6 @@
+# Matplotlib reads this file because the lectures render with this directory as the working directory.
+# Figures use STIX, which matplotlib bundles, so they look the same on every machine.
+# It is the older form of STIX Two Text, the font of the pages (fonts.scss).
+font.family: serif
+font.serif: STIXGeneral
+mathtext.fontset: stix

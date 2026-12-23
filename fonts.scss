@@ -1,0 +1,19 @@
+/*-- scss:defaults --*/
+// One serif for prose and headings: STIX Two Text, which covers a very wide range of symbols.
+// matplotlibrc sets the matching font for figures. KaTeX keeps its own maths font.
+@import url("https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap");
+$font-family-sans-serif: "STIX Two Text", STIXGeneral, "Times New Roman", serif;
+$headings-font-family: $font-family-sans-serif;
+
+/*-- scss:rules --*/
+// Quarto ends a proof heading with a full stop but not a theorem or definition heading; add one.
+.theorem-title strong::after {
+  content: ".";
+}
+
+// The table in index.qmd: keep the column widths its separator line sets, which automatic
+// table layout would otherwise override in favour of the short columns.
+.outline-table table {
+  table-layout: fixed;
+  width: 100%;
+}

@@ -1,0 +1,18 @@
+<!-- Maths macros. Include at the top of every lecture with {{< include _macros.qmd >}}.
+     Define macros with \gdef, not \newcommand: Quarto renders each formula with a separate KaTeX call, and only \gdef lasts beyond the formula it is in.
+     KaTeX already defines \R, \Z, \N, \argmin and \argmax. -->
+
+::: {.hidden}
+$$
+\gdef\E{\mathbb{E}}
+\gdef\KL#1#2{\operatorname{KL}(#1 \,\|\, #2)}
+\gdef\ELBO{\mathcal{L}}
+\gdef\Normal{\mathcal{N}}
+\gdef\bx{\boldsymbol{x}}
+\gdef\bz{\boldsymbol{z}}
+\gdef\bmu{\boldsymbol{\mu}}
+\gdef\bzero{\boldsymbol{0}}
+\gdef\mI{\mathrm{I}}
+\gdef\mT{\mathrm{T}}
+$$
+:::

@@ -1,0 +1,24 @@
+# Quarto output and cache
+/_book/
+/_freeze/
+/.quarto/
+/.render.lock
+/site_libs/
+*_files/
+*.quarto_ipynb
+/[0-9]*.html
+/index.html
+
+# Vale styles, fetched by `vale sync`
+/styles/
+
+# Python
+.venv/
+__pycache__/
+
+# Editors and operating systems
+.DS_Store
+.vscode/
+*~
+
+**/*.quarto_ipynb

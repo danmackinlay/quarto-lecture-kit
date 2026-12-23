@@ -1,0 +1,12 @@
+[project]
+name = "quarto-lecture-kit"
+version = "0.1.0"
+description = "Python environment for the figures in the lectures"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel",
+    "matplotlib",
+    "nbclient",
+    "numpy",
+    "pyyaml",
+]

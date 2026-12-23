@@ -1,0 +1,36 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Lectures on variational inference"
+  author: "Your name"
+  chapters:
+    - index.qmd
+    - 01-variational-bayes.qmd
+  repo-actions: []
+
+bibliography: refs.bib
+# Chicago author-date, except that a section locator renders as "§2.3", not "sec. 2.3".
+csl: chicago-author-date-section.csl
+
+# @sec-<chapter id> renders as "Lecture N" (style.md, "Cross-references").
+language:
+  crossref-ch-prefix: Lecture
+
+filters:
+  - math-punct.lua
+  - quarto
+
+execute:
+  freeze: auto
+  echo: false
+  warning: false
+
+format:
+  html:
+    theme: [cosmo, fonts.scss]
+    toc: true
+    number-sections: true
+    html-math-method: katex
+    fig-format: svg
