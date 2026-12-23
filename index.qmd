@@ -1,7 +1,7 @@
 # Outline {.unnumbered}
 
 These lectures introduce variational inference to a reader who knows probability, multivariate Gaussians and basic Python.
-The first lecture is an example of a finished page; the other rows show how an outline grows before the lectures exist.
+The first lecture is an example of a complete page; the other rows show how an outline grows before the lectures exist.
 
 ## Status key
 
@@ -13,10 +13,10 @@ The first lecture is an example of a finished page; the other rows show how an o
 
 ## Lectures
 
-::: {.outline-table}
 | # | Lecture | Status |
-|----|----------------------------------------------------|------------------|
-| 1 | [**Variational Bayes.**](01-variational-bayes.qmd) The evidence lower bound and the KL identity; the mean-field family; mean-field for a correlated Gaussian posterior; coordinate ascent; reverse and forward KL divergence. | unreviewed |
+|---|---|---|
+| 1 | [**Variational Bayes.**](01-variational-bayes.qmd) The evidence lower bound and the KL identity; the mean-field family; mean-field for a correlated Gaussian posterior; coordinate ascent; reverse and forward KL divergence. | draft, after a shortened loop: one review round and a terms review |
 | 2 | **Stochastic gradients of the evidence lower bound.** The score-function and reparameterisation estimators, and their variances. | not written |
 | 3 | *Application.* **Variational autoencoders.** A neural network that outputs the variational factors. | not written |
-:::
+
+: {tbl-colwidths="[5,65,30]"}
