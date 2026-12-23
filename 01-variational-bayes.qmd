@@ -16,6 +16,7 @@ Each item and what later uses it:
   Used: any later lecture that fits a mean-field approximation.
 - Reverse and forward KL (@prp-forward).
   Used: the explanation of the underestimate; any later lecture on other divergences.
+- In exercises only: the effect of the choice of latent variables (@exr-updates), and a posterior with two mean-field approximations (@exr-two-points).
 
 Left out: stochastic gradients, reparameterisation, amortised inference, structured families, conjugate exponential families.
 -->
@@ -24,6 +25,8 @@ Left out: stochastic gradients, reparameterisation, amortised inference, structu
 
 ```{python}
 #| label: setup
+from math import erf
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse
@@ -41,9 +44,9 @@ plt.rcParams.update({
 
 # Simulated data for the straight-line model.
 rng = np.random.default_rng(1)
-n, sigma, tau = 20, 1.0, 2.0
+n, sigma, tau, line = 20, 1.0, 2.0, (1.0, 0.5)
 t = np.linspace(0, 4, n)
-x = 1.0 + 0.5 * t + sigma * rng.normal(size=n)
+x = line[0] + line[1] * t + sigma * rng.normal(size=n)
 
 # The exact posterior: precision Lam, covariance Sigma, mean mu, correlation rho.
 T = np.column_stack([np.ones(n), t])
@@ -51,6 +54,9 @@ Lam = T.T @ T / sigma**2 + np.eye(2) / tau**2
 Sigma = np.linalg.inv(Lam)
 mu = Sigma @ T.T @ x / sigma**2
 rho = Sigma[0, 1] / np.sqrt(Sigma[0, 0] * Sigma[1, 1])
+
+# The posterior probability of the central 95% interval of the mean-field approximation.
+coverage = erf(1.96 * np.sqrt(1 - rho**2) / np.sqrt(2))
 
 # The exact log evidence: x is Gaussian with mean 0 and covariance C.
 C = sigma**2 * np.eye(n) + tau**2 * T @ T.T
@@ -89,7 +95,6 @@ Closeness is measured by a Kullback–Leibler divergence, which we can minimise 
 
 The answer is only as good as the set we search.
 Here we study a case small enough to solve by hand: a Gaussian posterior in which two unobserved quantities are correlated, approximated by a distribution in which they are independent.
-The approximation has the right means, and variances that are too small by an amount we can calculate.
 
 By the end you should be able to:
 
@@ -116,10 +121,19 @@ $$
 \bmu = \frac{1}{\sigma^2} \Sigma\, \mT^\top \bx.
 $$ {#eq-posterior}
 The matrix $\Lambda$ is the *precision matrix* of the posterior.
-Its off-diagonal entry is $\Lambda_{12} = \sum_i t_i / \sigma^2$.
-When no input is negative and at least one is positive, this entry is positive, so the posterior correlation $\rho$ of $z_1$ and $z_2$ is negative: a line with a higher intercept needs a lower slope to pass near the same points.
+Writing $\rho$ for the posterior correlation of $z_1$ and $z_2$, and inverting the $2 \times 2$ matrix $\Sigma$, we get
+$$
+\Lambda = \frac{1}{1 - \rho^2}
+\begin{pmatrix}
+1/\Sigma_{11} & -\rho/\sqrt{\Sigma_{11} \Sigma_{22}} \\
+-\rho/\sqrt{\Sigma_{11} \Sigma_{22}} & 1/\Sigma_{22}
+\end{pmatrix}.
+$$ {#eq-precision}
+So $\rho$ has the opposite sign to $\Lambda_{12}$, which by @eq-posterior is $\sum_i t_i / \sigma^2$.
+When no input is negative and at least one is positive, $\Lambda_{12}$ is positive and $\rho$ is negative: a line with a higher intercept needs a lower slope to pass near the same points.
 
-Our example has `{python} str(n)` simulated observations at inputs from `{python} f"{t.min():.0f}"` to `{python} f"{t.max():.0f}"`, and its posterior correlation is $\rho =$ `{python} f"−{abs(rho):.2f}"`.
+Our example has `{python} str(n)` observations at inputs from `{python} f"{t.min():.0f}"` to `{python} f"{t.max():.0f}"`, simulated from a line with intercept `{python} f"{line[0]:.0f}"` and slope `{python} f"{line[1]:.1f}"`, with $\sigma =$ `{python} f"{sigma:.0f}"` and $\tau =$ `{python} f"{tau:.0f}"`.
+Its posterior correlation is $\rho =$ `{python} f"−{abs(rho):.2f}"`.
 We know this posterior already, so we can check an approximation to it.
 
 ## The evidence lower bound {#sec-elbo}
@@ -130,26 +144,37 @@ $$
 p(\bz \mid \bx) = \frac{p(\bz, \bx)}{p(\bx)},
 \qquad p(\bx) = \int p(\bz, \bx)\, d\bz.
 $$ {#eq-bayes}
-The numerator is the prior times the likelihood, which we can evaluate at any $\bz$.
+The numerator is the prior $p(\bz)$ times the likelihood $p(\bx \mid \bz)$, which we can evaluate at any $\bz$.
 The denominator $p(\bx)$, the *evidence*, does not depend on $\bz$, and it is the integral that usually has no closed form.
+
+To compare an approximation with the posterior, we need a measure of how far one density is from another.
 
 ::: {#def-kl}
 ## Kullback–Leibler divergence
-Let $q$ and $r$ be probability densities on the same space, with $r > 0$ wherever $q > 0$.
+Let $q$ and $r$ be probability densities on the same space.
 The *Kullback–Leibler (KL) divergence* of $q$ from $r$ is
 $$
-\KL{q}{r} = \E_{\bz \sim q}\left[\log \frac{q(\bz)}{r(\bz)}\right].
+\KL{q}{r} = \E_{\bz \sim q}\left[\log \frac{q(\bz)}{r(\bz)}\right],
 $$
+and it is infinite if $q$ gives positive probability to a region where $r = 0$.
 :::
 
-The KL divergence is never negative, and it is zero if and only if $q$ and $r$ are the same distribution.
+If we draw $\bz$ from $q$, the KL divergence is the expected amount by which its log density under $q$ exceeds its log density under $r$.
+It is never negative, and it is zero if and only if $q$ and $r$ are the same distribution.
 This is Jensen's inequality for the logarithm, which is strictly concave: $-\KL{q}{r} = \E_{\bz \sim q}[\log (r/q)] \le \log \E_{\bz \sim q}[r/q] \le \log 1 = 0$.
 The divergence is not symmetric: $\KL{q}{r}$ and $\KL{r}{q}$ usually differ, which matters in @sec-direction.
 
+Now let $q$ be any density for $\bz$, our candidate approximation.
+Take logarithms in @eq-bayes, and add and subtract $\log q(\bz)$:
+$$
+\log p(\bx) = \bigl(\log p(\bz, \bx) - \log q(\bz)\bigr) + \log \frac{q(\bz)}{p(\bz \mid \bx)}.
+$$ {#eq-split}
+The expectation of the last term over $\bz \sim q$ is the KL divergence of $q$ from the posterior, which we want to be small.
+The expectation of the bracket has a name of its own.
+
 ::: {#def-elbo}
 ## Evidence lower bound
-Let $q$ be a probability density for $\bz$.
-The *evidence lower bound* (ELBO) of $q$ is
+The *evidence lower bound* (ELBO) of a probability density $q$ for $\bz$ is
 $$
 \ELBO(q) = \E_{\bz \sim q}[\log p(\bz, \bx)] - \E_{\bz \sim q}[\log q(\bz)].
 $$
@@ -167,18 +192,15 @@ $$
 :::
 
 ::: {.proof}
-Taking logarithms in @eq-bayes gives $\log p(\bx) = \log p(\bz, \bx) - \log p(\bz \mid \bx)$ for every $\bz$ with positive posterior density.
-Add and subtract $\log q(\bz)$:
-$$
-\log p(\bx) = \bigl(\log p(\bz, \bx) - \log q(\bz)\bigr) + \log \frac{q(\bz)}{p(\bz \mid \bx)}.
-$$
-The left side does not depend on $\bz$, so taking the expectation over $\bz \sim q$ leaves it unchanged, and the right side becomes $\ELBO(q) + \KL{q}{p(\cdot \mid \bx)}$.
+Take the expectation of @eq-split over $\bz \sim q$.
+The left side does not depend on $\bz$, so it is unchanged, and the two terms on the right become $\ELBO(q)$ and $\KL{q}{p(\cdot \mid \bx)}$.
 :::
 
 The identity has two consequences [@blei2017variational, §2.2].
 The KL divergence is not negative, so $\ELBO(q) \le \log p(\bx)$: the ELBO is a lower bound on the log of the evidence.
 And $\log p(\bx)$ does not depend on $q$, so the $q$ that maximises the ELBO over a set of densities also minimises $\KL{q}{p(\cdot \mid \bx)}$ over that set.
 The ELBO contains only the joint density, so we can maximise it without knowing the evidence.
+An older derivation bounds $\log p(\bx)$ directly with Jensen's inequality [@jordan1999introduction].
 
 Variational Bayes therefore approximates the posterior by the member with the largest ELBO in a chosen set of densities, the *variational family*.
 
@@ -193,12 +215,12 @@ $$
 where each *factor* $q_j$ can be any probability density for $z_j$.
 :::
 
-Under such a $q$ the latent variables are independent, and that is the only restriction.
+Under a member of the mean-field family, the latent variables are independent, and that is the only restriction.
 In particular, the factors need not be Gaussian: the Gaussians with a diagonal covariance matrix are a smaller family inside the mean-field family.
 A member of the mean-field family with the largest ELBO is a *mean-field approximation* of the posterior.
-For a Gaussian posterior there is only one (@prp-gaussian), written $\hat q$.
 
-To maximise the ELBO over one factor $q_j$ while the others are fixed, write $\E_{-j}[\cdot]$ for the expectation over every latent variable except $z_j$, each drawn from its own factor.
+Maximising the ELBO over all the factors together is hard, but maximising it over one of them has an explicit solution.
+Fix the factors other than $q_j$, and write $\E_{-j}[\cdot]$ for the expectation over every latent variable except $z_j$, each drawn from its own factor.
 Then $\E_{-j}[\log p(\bz, \bx)]$ is a function of $z_j$ alone.
 
 ::: {#prp-factor}
@@ -210,9 +232,7 @@ q_j^*(z_j) \propto \exp \E_{-j}[\log p(\bz, \bx)].
 $$ {#eq-factor}
 :::
 
-We call $q_j^*$ the *optimal factor* given the others: take the expectation of the log joint density over the other latent variables, then exponentiate and normalise.
-An *update* of $q_j$ replaces it by $q_j^*$ and leaves the other factors alone.
-The optimal factor depends on the others, so updating one factor changes which choice of the rest is optimal.
+We call $q_j^*$ the *optimal factor* given the others.
 
 ::: {.proof}
 The logarithm of a product is a sum, so the entropy of $q$ is the sum of the entropies of its factors.
@@ -224,42 +244,37 @@ By the definition of $q_j^*$, the inner expectation is $\log q_j^*(z_j)$ plus a 
 So $\ELBO(q)$ equals $-\KL{q_j}{q_j^*}$ plus terms that do not depend on $q_j$, and it is largest when $q_j = q_j^*$.
 :::
 
+In words, the optimal factor takes the expectation of the log joint density over the other latent variables, then exponentiates and normalises.
+An *update* of $q_j$ replaces it by $q_j^*$ and leaves the other factors alone.
+After $q_j$ is updated, the other factors are usually no longer optimal given the new one, so one update of each is usually not enough.
+
 ## The mean-field approximation of a Gaussian posterior {#sec-gaussian}
 
-We now apply @prp-factor to a posterior $\Normal(\bmu, \Sigma)$ on $\R^2$, such as the one in @eq-posterior.
-Let $\rho$ be the posterior correlation of $z_1$ and $z_2$, with $|\rho| < 1$.
-Inverting the $2 \times 2$ covariance matrix gives the precision matrix
-$$
-\Lambda = \Sigma^{-1} = \frac{1}{1 - \rho^2}
-\begin{pmatrix}
-1/\Sigma_{11} & -\rho/\sqrt{\Sigma_{11} \Sigma_{22}} \\
--\rho/\sqrt{\Sigma_{11} \Sigma_{22}} & 1/\Sigma_{22}
-\end{pmatrix}.
-$$ {#eq-precision}
-
+We now apply @prp-factor to a posterior $\Normal(\bmu, \Sigma)$ on $\R^2$, with precision matrix $\Lambda$ and correlation $\rho$ as in @sec-line.
 By @eq-bayes, $\log p(\bz, \bx)$ is the log posterior density plus a term that does not depend on $\bz$, so the terms of $\log p(\bz, \bx)$ that depend on $z_1$ are
 $$
 -\tfrac{1}{2} \Lambda_{11} (z_1 - \mu_1)^2 - \Lambda_{12} (z_1 - \mu_1)(z_2 - \mu_2).
 $$
 Let $m_1$ and $m_2$ be the means of the factors $q_1$ and $q_2$.
-The expression is linear in $z_2$, so taking its expectation over $z_2 \sim q_2$ replaces $z_2$ by $m_2$.
-The result is quadratic in $z_1$, and completing the square gives
+These terms are linear in $z_2$, so taking their expectation over $z_2 \sim q_2$ replaces $z_2$ by $m_2$.
+The expectation is quadratic in $z_1$, and completing the square gives
 $$
 q_1^* = \Normal\!\left(\mu_1 - \frac{\Lambda_{12}}{\Lambda_{11}} (m_2 - \mu_2),\ \frac{1}{\Lambda_{11}}\right).
 $$ {#eq-update}
-The optimal $q_2^*$ is the same formula with the indices 1 and 2 swapped.
+The optimal factor $q_2^*$ is @eq-update with the indices 1 and 2 swapped.
 We did not assume that the factors are Gaussian; that follows from the form of the posterior.
 
 ::: {#prp-gaussian}
 ## Mean-field approximation of a Gaussian
-Let the posterior be $\Normal(\bmu, \Sigma)$ on $\R^2$, with $\Sigma$ invertible and $\Lambda = \Sigma^{-1}$.
-Its mean-field approximation is
+A posterior $\Normal(\bmu, \Sigma)$ on $\R^2$ with precision matrix $\Lambda$ has one mean-field approximation,
 $$
 \hat q(\bz) = \Normal(z_1;\, \mu_1, 1/\Lambda_{11})\ \Normal(z_2;\, \mu_2, 1/\Lambda_{22}).
 $$
 :::
 
 ::: {.proof}
+We show that updates improve any other choice of factors until it reaches $\hat q$.
+
 Start from any factors with a finite ELBO, and update $q_1$, then $q_2$, then $q_1$ again, and so on.
 By @prp-factor, an update raises the ELBO unless the factor is already optimal.
 After one update of each factor, both are Gaussian with variances $1/\Lambda_{11}$ and $1/\Lambda_{22}$, and only their means $m_1$ and $m_2$ still change.
@@ -273,16 +288,17 @@ Initial factors other than those of $\hat q$ have a smaller one, because $\hat q
 :::
 
 The means of $\hat q$ are those of the posterior.
-Its variances are not: by @eq-precision,
+Its variances are smaller unless $\rho = 0$: by @eq-precision,
 $$
 \frac{1}{\Lambda_{11}} = \Sigma_{11} (1 - \rho^2),
 $$ {#eq-shrink}
 and likewise for $z_2$.
-The variance of $z_1$ under the posterior is $\Sigma_{11}$, so $\hat q$ underestimates it whenever $\rho \ne 0$.
-The smaller value $1/\Lambda_{11}$ is the posterior variance of $z_1$ conditional on $z_2$: the uncertainty about $z_1$ that would remain if $z_2$ were known.
+The variance of $z_1$ under the posterior is $\Sigma_{11}$, whereas $1/\Lambda_{11}$ is its posterior variance conditional on $z_2$: the uncertainty about $z_1$ that would remain if $z_2$ were known.
+@eq-shrink holds for bivariate Gaussian posteriors, and underestimated variances are common in mean-field approximations of other posteriors too [@blei2017variational, §2.3].
 
-In our example, the variances of $\hat q$ are `{python} f"{1 - rho**2:.2f}"` times the posterior variances (@fig-mean-field).
-Its standard deviations are `{python} f"{np.sqrt(1 - rho**2):.2f}"` times those of the posterior, so an interval computed from $\hat q$ to hold 95% of the posterior probability for the slope is too short by the same ratio.
+In our example, the variances of $\hat q$ are `{python} f"{1 - rho**2:.2f}"` times those of the posterior, and its standard deviations are `{python} f"{np.sqrt(1 - rho**2):.2f}"` times as large.
+In @fig-mean-field(a), each ellipse of $\hat q$ meets the matching ellipse of the posterior directly above, below, left and right of the mean, and falls well short of it along its long axis.
+Panel (b) shows the consequence for the slope: the density under $\hat q$ is too narrow, so the central interval that holds 95% of the probability under $\hat q$ holds only `{python} f"{100 * coverage:.0f}"`% under the posterior.
 
 ::: {#fig-mean-field}
 ```{python}
@@ -307,8 +323,8 @@ plt.show()
 ```
 
 The posterior of the straight-line model and its mean-field approximation $\hat q$.
-(a) Contours of each density in the space of latent variables: the ellipses $(\bz - \bmu)^\top \mathrm{S}^{-1} (\bz - \bmu) = k^2$ for $k = 1, 2$, where $\mathrm{S}$ is the covariance matrix of the distribution drawn.
-(b) The marginal densities of the slope $z_2$ under the same two distributions.
+(a) Contours of each density in the space of latent variables: the ellipses $(\bz - \bmu)^\top \mS^{-1} (\bz - \bmu) = k^2$ for $k = 1, 2$, where $\mS$ is the covariance matrix of the distribution drawn.
+(b) The densities of the slope $z_2$ under the same two distributions.
 :::
 
 To see why the variances shrink, imagine laying a rectangular rug in a courtyard crossed by a narrow diagonal path.
@@ -316,32 +332,36 @@ The rug's sides must be parallel to the courtyard walls, you want the rug as lar
 The best rug is a small one that reaches both edges of the path and leaves most of its length bare.
 
 The path corresponds to the region where the posterior density is high, and the rug to $q$.
-The rug's sides are parallel to the walls because the factors of $q$ are independent.
-The size of the rug corresponds to the entropy of $q$, and keeping it out of the mud to a high expected log joint density, so the best compromise corresponds to $\hat q$, which has the largest ELBO.
+The rug's sides are parallel to the walls because the latent variables are independent under $q$.
+The size of the rug corresponds to the entropy of $q$, and keeping it out of the mud corresponds to a high expected log joint density.
+The best rug balances the two, as $\hat q$ does by having the largest ELBO.
 The analogy stops at the edges: a path ends abruptly, whereas a posterior density fades.
 
 ## Coordinate ascent {#sec-cavi}
 
-The updates in the proof of @prp-gaussian are an algorithm.
+Repeating the updates, as in the proof of @prp-gaussian, is an algorithm for any posterior whose optimal factors we can compute.
 *Coordinate ascent variational inference* (CAVI) replaces each factor in turn by its optimal factor (@eq-factor), and repeats until the ELBO increases by less than a chosen tolerance [@blei2017variational, §2.4].
 The coordinates in its name are the factors $q_1, \dots, q_d$, not the entries of $\bz$.
 One pass through all the factors is a *sweep*.
+For some posteriors, CAVI stops at a local maximum of the ELBO that is below the largest value.
 
 For our example, each update is @eq-update.
-To compute the ELBO, let $v_1$ and $v_2$ be the variances of the factors.
-The term $\E_{\bz \sim q}[\log p(\bx \mid \bz)]$ of the ELBO contains the expected squared residual
+To compute the ELBO, we split the joint density in @def-elbo into likelihood and prior:
 $$
-\E_{\bz \sim q}\, \|\bx - \mT \bz\|^2 = \|\bx - \mT \boldsymbol{m}\|^2 + \sum_{j=1}^2 v_j \sum_{i=1}^n \mathrm{T}_{ij}^2,
-\qquad \boldsymbol{m} = (m_1, m_2).
+\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] + \E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)].
+$$ {#eq-three-terms}
+With $\bmean = (m_1, m_2)$ for the means of the factors and $v_1, v_2$ for their variances, the first term needs the expected squared residual,
+$$
+\E_{\bz \sim q}\, \|\bx - \mT \bz\|^2 = \|\bx - \mT \bmean\|^2 + \sum_{j=1}^2 v_j \sum_{i=1}^n \mT_{ij}^2.
 $$
 The variances have their final values after the first sweep, so the code updates only the means.
-It runs 25 sweeps instead of testing the increase of the ELBO.
+It runs a fixed number of sweeps instead of testing the increase of the ELBO.
 
 ```{python}
 #| label: cavi
 #| echo: true
 def elbo(m, v):
-    """ELBO of independent Gaussian factors, means m, variances v."""
+    """ELBO of Gaussian factors with means m and variances v."""
     squares = np.sum((x - T @ m)**2) + np.sum(T**2, axis=0) @ v
     log_likelihood = (-0.5 * n * np.log(2 * np.pi * sigma**2)
                       - 0.5 * squares / sigma**2)
@@ -362,14 +382,14 @@ for sweep in range(25):
     elbos.append(elbo(m, v))
 ```
 
-The updates use the posterior mean `mu`, which keeps them short.
-When the posterior is unknown, we write them in terms of the data and the prior instead (@exr-updates).
+The updates use the posterior mean `mu`, so this run tests the algorithm on a posterior we already know.
+When the posterior is unknown, we write the updates in terms of the data and the prior instead (@exr-updates).
 
 @fig-cavi shows the run.
 Each update changes one mean, so the trajectory of $(m_1, m_2)$ is a staircase.
-The ELBO rises towards a value below the log evidence, because no member of the mean-field family equals the posterior.
-By @prp-identity the gap $\log p(\bx) - \ELBO(\hat q)$ is $\KL{\hat q}{p(\cdot \mid \bx)}$, which for a bivariate Gaussian posterior is $\tfrac{1}{2} \log \frac{1}{1 - \rho^2}$ (@exr-gap).
-We can draw the log evidence here because the model makes $\bx$ itself Gaussian, so $p(\bx)$ has a closed form.
+The ELBO rises towards $\ELBO(\hat q)$, which is below the log evidence because no member of the mean-field family equals the posterior.
+By @prp-identity, the gap $\log p(\bx) - \ELBO(\hat q)$ is $\KL{\hat q}{p(\cdot \mid \bx)}$, and @exr-gap asks you to show that this is $\tfrac{1}{2} \log \frac{1}{1 - \rho^2}$.
+We can draw the log evidence here because the straight-line model makes $\bx$ itself Gaussian, so $p(\bx)$ has a closed form.
 
 ::: {#fig-cavi}
 ```{python}
@@ -388,7 +408,7 @@ ax1.set_title("(a)", loc="left")
 
 sweeps = np.arange(1, len(elbos) + 1)
 ax2.plot(sweeps, elbos, color=ORANGE, marker="o", ms=3, lw=1.4)
-ax2.axhline(log_evidence, color=BLUE, lw=1.4)
+ax2.axhline(log_evidence, color=INK, lw=1.4)
 ax2.axhline(log_evidence - gap, color=MUTED, lw=1.2, ls="--")
 ax2.set_xlabel("sweep")
 ax2.set_ylabel("ELBO")
@@ -398,18 +418,16 @@ plt.show()
 ```
 
 Coordinate ascent on the straight-line model.
-(a) The means $(m_1, m_2)$ after each update, drawn in the space of latent variables over the posterior contours for $k = 1, 2, 4$ (@fig-mean-field); the cross marks the posterior mean.
-(b) The ELBO after each sweep, the log evidence (solid line), and the ELBO of $\hat q$ (dashed line).
+(a) The initial means $(m_1, m_2)$ and their values after each update (orange), drawn in the space of latent variables over the posterior contours for $k = 1, 2, 4$ (@fig-mean-field); the cross marks the posterior mean.
+(b) The ELBO after each sweep (orange), the log evidence (solid grey line), and $\ELBO(\hat q)$ (dashed line).
 :::
 
 By @eq-rate, each sweep multiplies the error of $m_2$ by $\rho^2$, here `{python} f"{rho**2:.2f}"`.
 The stronger the posterior correlation, the slower the convergence.
 
-The next cell checks the run against @eq-rate, @prp-gaussian and @exr-gap, and raises an error if they disagree.
-
 ```{python}
 #| label: check
-#| echo: true
+# Stops the render if the run disagrees with @eq-rate, @prp-gaussian or @exr-gap.
 close = np.testing.assert_allclose
 
 # Each sweep multiplies the error of m_2 by rho^2.
@@ -425,15 +443,13 @@ assert np.all(np.diff(elbos) >= 0)
 close(log_evidence - elbos[-1], -0.5 * np.log(1 - rho**2), atol=1e-3)
 ```
 
-For other posteriors the ELBO can have more than one maximiser, as in @exr-two-points, and CAVI can stop at a local maximum below the largest value [@blei2017variational, §2.4].
-
 ## The direction of the KL divergence {#sec-direction}
 
 The *direction* of a KL divergence is the order of its arguments, which decides the distribution that the expectation is over.
 By @prp-identity, maximising the ELBO minimises the *reverse* KL divergence $\KL{q}{p(\cdot \mid \bx)}$, an expectation over $\bz \sim q$.
-Its integrand $\log\bigl(q(\bz) / p(\bz \mid \bx)\bigr)$ is large where the posterior density is much smaller than $q$.
+Its integrand $\log\bigl(q(\bz) / p(\bz \mid \bx)\bigr)$ is large where $p(\bz \mid \bx)$ is much smaller than $q(\bz)$.
 A region to which $q$ gives almost no probability adds little, however probable it is under the posterior, because the expectation gives it almost no weight.
-So when no member of the family matches the posterior, the minimiser tends to avoid regions of low posterior density at the cost of missing regions of high density, just as the rug of @sec-gaussian stays out of the mud and leaves path bare.
+So when no member of the family matches the posterior, the minimiser tends to avoid regions of low posterior density at the cost of missing regions of high density, just as the rug of @sec-gaussian stays out of the mud and leaves most of the path bare.
 
 The *forward* KL divergence $\KL{p(\cdot \mid \bx)}{q}$ takes the expectation over the posterior instead, and its minimiser is different.
 
@@ -449,7 +465,7 @@ Each of these divergences is zero, its smallest value, when $q_j$ is the margina
 :::
 
 The minimiser of the forward divergence has the posterior's variances, $\Sigma_{11}$ and $\Sigma_{22}$.
-It still has no correlation, so in our example, where $\rho$ is close to $-1$, it gives a high probability to regions where both latent variables are high or both are low, which the posterior makes improbable.
+It still has no correlation, so in our example it gives more probability than the posterior does to regions where both latent variables are above their means or both are below.
 @fig-direction compares it with $\hat q$, repeated from @fig-mean-field.
 
 We can rarely minimise the forward divergence, because it is an expectation over the posterior, the distribution we could not compute.
@@ -469,26 +485,23 @@ fig.tight_layout()
 plt.show()
 ```
 
-The posterior (blue) and the member of the mean-field family that minimises each KL divergence, with contours as in @fig-mean-field.
+The posterior (blue) and the members of the mean-field family that minimise each KL divergence (orange and green), with contours as in @fig-mean-field.
 (a) The minimiser of the reverse divergence, $\hat q$, gives each latent variable a smaller variance than the posterior does.
 (b) The minimiser of the forward divergence gives each latent variable the posterior's variance.
 :::
-
-@eq-shrink is a result about Gaussian posteriors; @blei2017variational [§2.3] describe the underestimate as a common effect of mean-field approximations in general.
-@jordan1999introduction give a longer introduction to variational methods, for graphical models.
 
 ## Exercises
 
 ::: {#exr-prior}
 ## The ELBO and the prior
-Show that $\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] - \KL{q}{p(\bz)}$, where $p(\bz)$ is the prior density.
+Show that $\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] - \KL{q}{p}$, where $p$ stands for the prior density $p(\bz)$.
 What kind of $q$ does each term favour?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-Substitute $\log p(\bz, \bx) = \log p(\bx \mid \bz) + \log p(\bz)$ into @def-elbo.
-The terms $\E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)]$ are $-\KL{q}{p(\bz)}$.
+Start from @eq-three-terms.
+The terms $\E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)]$ are $-\KL{q}{p}$.
 
 The first term increases as $q$ concentrates around the maximum likelihood estimate of $\bz$; no density attains the limit.
 The second is largest when $q$ is the prior.
@@ -507,13 +520,13 @@ How does $\hat q$ differ from the posterior in that case?
 The terms of $\log p(\bz, \bx)$ that contain $z_1$ are $-\frac{1}{2\sigma^2} \sum_i (x_i - z_1 - z_2 t_i)^2 - \frac{1}{2\tau^2} z_1^2$.
 Taking the expectation over $z_2 \sim q_2$ and completing the square in $z_1$ gives a Gaussian with variance $1/\Lambda_{11}$, where $\Lambda_{11} = n/\sigma^2 + 1/\tau^2$, and mean
 $$
-m_1 = \frac{1}{\Lambda_{11}\, \sigma^2} \sum_i (x_i - m_2 t_i).
+\E_{z_1 \sim q_1^*}[z_1] = \frac{1}{\Lambda_{11}\, \sigma^2} \sum_i (x_i - m_2 t_i).
 $$
 
 If the inputs are centred, then $\Lambda_{12} = \sum_i t_i / \sigma^2 = 0$, so the posterior is itself a product of two independent Gaussians.
 It belongs to the mean-field family, so $\hat q$ is the posterior.
-Centring the inputs changes the meaning of $z_1$ from the height of the line at $t = 0$ to its height at the average input.
-So $\KL{\hat q}{p(\cdot \mid \bx)}$ depends on which latent variables we use to describe the same line.
+Centring makes $z_1$ the height of the line at the average input instead of at $t = 0$, so the same prior now describes a slightly different model.
+In general, a mean-field approximation is better when we choose latent variables that are nearly uncorrelated under the posterior.
 :::
 
 ::: {#exr-gap}
@@ -525,18 +538,18 @@ What happens as $|\rho| \to 1$?
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-The means agree, so with $\bz - \bmu$ written as $\boldsymbol{w}$,
+The means agree, so with $\bz - \bmu$ written as $\bw$,
 $$
 \log \frac{\hat q(\bz)}{p(\bz \mid \bx)}
 = \tfrac{1}{2} \log\bigl(\Lambda_{11} \Lambda_{22} \det \Sigma\bigr)
 - \tfrac{1}{2} \bigl(\Lambda_{11} w_1^2 + \Lambda_{22} w_2^2\bigr)
-+ \tfrac{1}{2} \boldsymbol{w}^\top \Lambda \boldsymbol{w}.
++ \tfrac{1}{2} \bw^\top \Lambda \bw.
 $$
 Under $\hat q$, the entries $w_1$ and $w_2$ are independent with mean zero, so $\E_{\bz \sim \hat q}[w_1 w_2] = 0$ and the two quadratic terms have the same expectation.
 They cancel.
 By @eq-shrink, $\Lambda_{11} \Lambda_{22} = 1 / \bigl(\Sigma_{11} \Sigma_{22} (1 - \rho^2)^2\bigr)$, and $\det \Sigma = \Sigma_{11} \Sigma_{22} (1 - \rho^2)$, so the divergence is $\tfrac{1}{2} \log \frac{1}{1 - \rho^2}$.
 
-As $|\rho| \to 1$ the gap grows without bound: the posterior spreads along a line that is parallel to neither axis, and no distribution with independent factors does that.
+As $|\rho| \to 1$ the gap grows without bound: the posterior spreads along a line that is parallel to neither axis, and no distribution under which $z_1$ and $z_2$ are independent does that.
 :::
 
 ::: {#exr-two-points}

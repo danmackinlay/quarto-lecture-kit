@@ -10,9 +10,12 @@ $$
 \gdef\Normal{\mathcal{N}}
 \gdef\bx{\boldsymbol{x}}
 \gdef\bz{\boldsymbol{z}}
+\gdef\bw{\boldsymbol{w}}
+\gdef\bmean{\boldsymbol{m}}
 \gdef\bmu{\boldsymbol{\mu}}
 \gdef\bzero{\boldsymbol{0}}
 \gdef\mI{\mathrm{I}}
+\gdef\mS{\mathrm{S}}
 \gdef\mT{\mathrm{T}}
 $$
 :::
