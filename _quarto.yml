@@ -61,4 +61,7 @@ format:
         \unimathsetup{bold-style=ISO}
         \AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbf{#1}}}
         % Smaller code, so that lines of up to about 65 characters fit beside the wide margin.
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\footnotesize}
+        % Quarto loads the command for this only if a lecture shows code.
+        \ifdefined\DefineVerbatimEnvironment
+          \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\footnotesize}
+        \fi
