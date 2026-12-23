@@ -353,7 +353,10 @@ For some posteriors, CAVI converges to factors that are each optimal given the o
 For our example, each update is @eq-update.
 To compute the ELBO, we split the joint density in @def-elbo into likelihood and prior:
 $$
-\ELBO(q) = \E_{\bz \sim q}[\log p(\bx \mid \bz)] + \E_{\bz \sim q}[\log p(\bz)] - \E_{\bz \sim q}[\log q(\bz)].
+\begin{aligned}
+\ELBO(q) = {} & \E_{\bz \sim q}[\log p(\bx \mid \bz)] + \E_{\bz \sim q}[\log p(\bz)] \\
+& - \E_{\bz \sim q}[\log q(\bz)].
+\end{aligned}
 $$ {#eq-three-terms}
 With $\bmean = (m_1, m_2)$ for the means of the factors and $v_1, v_2$ for their variances, the first term needs the expected sum of squared residuals,
 $$
@@ -366,8 +369,9 @@ It runs a fixed number of sweeps instead of testing the increase of the ELBO.
 #| label: cavi
 #| echo: true
 def elbo(m, v):
-    """ELBO of Gaussian factors with means m and variances v."""
-    squares = np.sum((x - T @ m)**2) + np.sum(T**2, axis=0) @ v
+    """ELBO for factor means m and variances v."""
+    squares = (np.sum((x - T @ m)**2)
+               + np.sum(T**2, axis=0) @ v)
     log_likelihood = (-0.5 * n * np.log(2 * np.pi * sigma**2)
                       - 0.5 * squares / sigma**2)
     log_prior = (-np.log(2 * np.pi * tau**2)
@@ -376,8 +380,8 @@ def elbo(m, v):
     return log_likelihood + log_prior + entropy
 
 
-m = np.zeros(2)            # start at the prior mean
-v = 1 / np.diag(Lam)       # the variances after the first sweep
+m = np.zeros(2)       # start at the prior mean
+v = 1 / np.diag(Lam)  # variances after the first sweep
 means, elbos = [m.copy()], []
 for sweep in range(25):
     m[0] = mu[0] - Lam[0, 1] / Lam[0, 0] * (m[1] - mu[1])
