@@ -1,5 +1,7 @@
 # Full review
 
+Do this review yourself: don't use a skill or start another agent.
+
 Put yourself in the place of the lecture's intended reader, who is described in `index.qmd` and has read only the earlier lectures named in your brief.
 Treat code cells as figures.
 Flag every place that breaks style.md, and also:
@@ -16,6 +18,9 @@ Flag every place that breaks style.md, and also:
    In the opening (the text before the first section): a claim repeated in the body, or more than about 400 words.
 7. Dependencies: list every definition, theorem, proposition, example, exercise and numbered equation with what it uses.
    Flag an item that depends on something defined later, and an item in a general lecture that depends on an application (the outline marks them).
+8. References: check that each entry in `refs.bib` that the lecture cites is a real publication with those details, by looking it up on the web.
+   If you can't look it up, say so.
 
+For each problem, give the line number, a short quotation, what is wrong and a suggested fix.
 Do not edit any file.
 End with a short overall verdict.

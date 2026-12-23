@@ -16,15 +16,21 @@ If you were started as a reviewer, read only the files your brief names, and ski
 - Write a lecture only when the author asks for it.
 - The status in `index.qmd` says what has happened, not what is planned.
   Never describe text as reviewed if it hasn't been.
+- Commit finished steps as you go, but push only when the author asks.
 - Commit by path, `git commit -m "…" -- <path> <path>`, because other sessions may have staged files in this checkout.
   A new file needs `git add <path>` first.
 
-## Checks
+## Commands and checks
 
 - Render one lecture with `make lecture F=<lecture>.qmd`, or the whole book with `make book` when `_quarto.yml` or `index.qmd` changes.
-  Look at every figure you changed.
+  Look at every figure you changed: `make figures F=<lecture>.qmd` turns a rendered lecture's figures into PNG files.
+  `make book` re-runs a lecture's code only if the lecture's own file has changed.
+  After changing `_macros.qmd`, `matplotlibrc` or the Python packages, delete `_freeze/` and run it.
   An "Unable to resolve crossref" warning doesn't stop the render, but it needs fixing.
+- `make serve` shows the book at http://localhost:8770.
+- Add a Python package with `uv add <package>`.
 - Run `make lint` before each commit.
+  It needs `vale sync` to have been run once.
   It fails only on errors, so read its output for warnings too.
   Rephrase to clear both, unless the alert's own message allows a technical use and this is one.
   A suggestion is a prompt to check what you meant.

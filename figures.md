@@ -3,8 +3,9 @@
 Read this when making or changing a figure in a lecture.
 The rules on when to draw a figure are in `style.md`, "Figures and tables".
 
-Rendered figures are SVG files in `_book/<lecture>_files/figure-html/`.
-To look at one, take a screenshot of the served page, or convert the file to PNG.
+To look at a lecture's figures, render it and run `make figures F=<lecture>.qmd`.
+This writes each figure to `_figures/<lecture>/<label>.png`, such as `_figures/01-variational-bayes/fig-cavi.png`.
+For an interactive figure, take a screenshot of the served page instead.
 
 ## Static figures
 

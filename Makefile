@@ -1,5 +1,5 @@
 # The lectures are a Quarto book; Python comes from pyproject.toml through uv.
-.PHONY: book lecture serve lint
+.PHONY: book lecture figures serve lint
 
 # The whole book, into _book/. Needed when _quarto.yml or the chapter list changes.
 book:
@@ -9,6 +9,11 @@ book:
 lecture:
 	@test -n "$(F)" || { echo "usage: make lecture F=<lecture>.qmd"; exit 2; }
 	uv run scripts/render.py $(F) --to html
+
+# A rendered lecture's figures as PNG files in _figures/, for agents to look at: make figures F=01-variational-bayes.qmd
+figures:
+	@test -n "$(F)" || { echo "usage: make figures F=<lecture>.qmd"; exit 2; }
+	@uv run scripts/figure-images.py $(F)
 
 # Serve the rendered book at http://localhost:8770. Ctrl-C stops it.
 serve:

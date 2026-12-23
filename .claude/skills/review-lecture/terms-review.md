@@ -1,5 +1,6 @@
 # Terms review
 
+Do this review yourself: don't use a skill or start another agent.
 This is your only task.
 The reader is described in `index.qmd`, and has read only the earlier lectures named in your brief.
 
@@ -13,5 +14,7 @@ For each, give:
 - (c) the word already defined in the text, or standard in the field, for the same thing, or "none";
 - (d) any other sense this reader would attach to it.
 
-Flag it if (b) is "none", if (c) is not, or if (d) could mislead, and say which word or definition to use instead.
+Flag the entry if (b) is "none" and the reader wouldn't already know the word, if (c) names another word, or if (d) could mislead.
+For each flag, give the line number and say which word or definition to use instead.
+Put first the flags where a reader could take a claim to say something false.
 Do not edit any file.

@@ -6,8 +6,8 @@ The first lecture is a short, complete example; the others are only planned.
 ## Status key
 
 - *Not written*: the row is a plan.
-- *Unreviewed*: the text exists, and neither an AI agent nor a person has reviewed it.
-- *Draft, not reviewed by a person*: AI agents have written and reviewed the text, and no person has reviewed it.
+- *Unreviewed*: the text exists, and hasn't been through all the reviews yet.
+- *Draft, not reviewed by a person*: AI agents have reviewed the text, and no person has.
 - *Partly reviewed by* a named person: they have started reading it closely, and their corrections so far have been made.
 - *Signed off by* a named person: they have read all of it closely, their corrections have been made, and they approve it.
 

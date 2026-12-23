@@ -1,6 +1,7 @@
 # Quarto output and cache
 /_book/
 /_freeze/
+/_figures/
 /.quarto/
 /.render.lock
 /site_libs/
