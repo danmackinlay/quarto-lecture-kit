@@ -2,8 +2,8 @@ project:
   type: book
   output-dir: _book
 
-# Older versions trust a compromised certificate authority (quarto-dev/quarto-cli#15152).
-quarto-required: ">=1.11.0"
+# 1.11.9 is the first stable 1.11; older versions trust a compromised certificate authority (quarto-dev/quarto-cli#15152).
+quarto-required: ">=1.11.9"
 
 book:
   title: "Lectures on variational inference"
