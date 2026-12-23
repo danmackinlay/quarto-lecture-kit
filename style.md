@@ -14,6 +14,9 @@ Replace them, and the tables of typefaces and terms, as your own lectures grow.
   Build a new concept from something the reader has met before giving its formula: derive the evidence lower bound from Bayes' theorem, then name it.
   State a concept in general first, then specialise it (the mean-field family, then its best member for a Gaussian posterior); otherwise it seems to be about the special case.
   Say what a thing is before what it is not: a contrast ("X, not Y") follows the completed definition, and only where confusion is likely.
+- **Statements stand alone.**
+  A definition, lemma, proposition or theorem says what its objects are, in words as well as symbols, and names or links to each condition it assumes, because readers jump to a numbered result from a link.
+  Write "Let $q$ be a probability density for the latent variables $\bz$ of a model with joint density $p(\bz, \bx)$, where $\bx$ is the observed data", not "For every $q$".
 - **Vague phrases.**
   Replace a phrase such as "what the bound loses" with the set, map or equation it stands for ($\log p(\boldsymbol{x}) - \mathcal{L}(q)$).
 - **Worked calculations.**
