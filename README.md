@@ -3,7 +3,7 @@
 A starting point for writing lectures as a [Quarto](https://quarto.org) book with an AI coding agent.
 Python code inside each lecture draws its figures, and fresh agents review each lecture before a person reads it.
 The example is one short lecture on variational Bayes, `01-variational-bayes.qmd`.
-AI agents wrote and reviewed it, and no person has reviewed it yet.
+An AI agent wrote it, other AI agents reviewed it, and no person has reviewed it yet.
 
 This file is the process.
 The writing rules are in `style.md`, and figure recipes are in `figures.md`.
@@ -90,15 +90,16 @@ Commit whenever it helps, as long as the status in `index.qmd` is true.
    If its fixes add new wording, another new agent does a terms review of that wording.
 7. **Check.**
    Run `make lint` and `make book`.
-   Clear the lint alerts ("Lint" below), and fix any "Unable to resolve crossref" warning, which doesn't stop the render.
+   Fix the lint alerts ("Lint" below), and fix any "Unable to resolve crossref" warning, which doesn't stop the render.
    Look at every figure, and set the lecture's status to *draft, not reviewed by a person*.
    Say the same in a callout at the top of the lecture, as `01-variational-bayes.qmd` does.
 8. **Read.**
-   A person reads the lecture and asks questions; set the status to *partly read by* that person.
+   A person reviews the lecture: they read it closely, ask questions and give corrections.
+   Set the status to *partly reviewed by* that person, and say so in the callout.
    When an answer clears something up, edit the section that defines the concept, not the sentence that prompted the question.
-   Before you commit new or reworded text, one new agent does the review tasks on the changed section, with the whole lecture as context, and another does a terms review of the new wording.
-   Text that is only cut, merged or renamed needs neither.
-   Once somebody has read the whole lecture closely and their corrections are in, set the status to *signed off by* that person, adding to any names already there, and remove the callout.
+   Before you commit new or reworded text, one new AI agent does the review tasks on the changed section, with the whole lecture as context, and another does a terms review of the new wording.
+   Text that is only cut or moved needs neither.
+   Once a person has read the whole lecture closely, their corrections have been made and they approve it, set the status to *signed off by* that person, together with anyone who has already signed it off, and remove the "Not reviewed by a person" callout.
 
 ### Fresh reviewers
 

@@ -1,22 +1,22 @@
 # Outline {.unnumbered}
 
 These lectures introduce variational inference to a reader who knows probability, multivariate Gaussians and basic Python.
-The first lecture is an example of a complete page; the other rows show how an outline grows before the lectures exist.
+The first lecture is a short, complete example; the others are only planned.
 
 ## Status key
 
 - *Not written*: the row is a plan.
-- *Unreviewed*: the text exists and has not been through the review loop.
-- *Draft*: the text has been through the review loop, and no person has read it.
-- *Partly read by* a named person: their reading has started, and their corrections so far are in.
-- *Signed off by* a named person: they have read all of it closely, and their corrections are in.
+- *Unreviewed*: the text exists, and neither an AI agent nor a person has reviewed it.
+- *Draft, not reviewed by a person*: AI agents have written and reviewed the text, and no person has reviewed it.
+- *Partly reviewed by* a named person: they have started reading it closely, and their corrections so far have been made.
+- *Signed off by* a named person: they have read all of it closely, their corrections have been made, and they approve it.
 
 ## Lectures
 
 | # | Lecture | Status |
 |---|---|---|
-| 1 | [**Variational Bayes.**](01-variational-bayes.qmd) The evidence lower bound and the KL identity; the mean-field family; mean-field for a correlated Gaussian posterior; coordinate ascent; reverse and forward KL divergence. | draft, after a shortened loop: one review round and a terms review |
+| 1 | [**Variational Bayes.**](01-variational-bayes.qmd) The evidence lower bound and the KL identity; the mean-field family; the mean-field approximation of a Gaussian posterior; coordinate ascent; reverse and forward KL divergence. | draft, not reviewed by a person |
 | 2 | **Stochastic gradients of the evidence lower bound.** The score-function and reparameterisation estimators, and their variances. | not written |
-| 3 | *Application.* **Variational autoencoders.** A neural network that outputs the variational factors. | not written |
+| 3 | *Application.* **Variational autoencoders.** A neural network that takes an observation as input and outputs the means and variances of the factors. | not written |
 
 : {tbl-colwidths="[5,65,30]"}
