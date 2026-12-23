@@ -21,8 +21,8 @@ make serve    # serve it at http://localhost:8770; Ctrl-C stops it
 ```
 
 The first `make` command installs the Python packages.
-The first render runs each lecture's code, and later renders re-run only lectures that changed.
-Use the server rather than opening `_book/index.html`, because the book's search needs it.
+Quarto stores each lecture's results, so only the first render runs all the code.
+Search works only when the book is served, not when its files are opened directly.
 
 To render one lecture and leave the other pages alone:
 
