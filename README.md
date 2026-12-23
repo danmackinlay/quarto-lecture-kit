@@ -10,7 +10,7 @@ The writing rules are in `style.md`, and figure recipes are in `figures.md`.
 
 ## Quick start
 
-Install [Quarto](https://quarto.org/docs/get-started/) 1.4 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/), [Vale](https://vale.sh/docs/install) 3.18 or later, and `make`.
+Install [Quarto](https://quarto.org/docs/get-started/) 1.11 or later (preferably the newest release), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Vale](https://vale.sh/docs/install) 3.18 or later, and `make`.
 The kit is for macOS and Linux.
 Then, from the repository root:
 
